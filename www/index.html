@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Remaind ME</title>
+<meta name="description" content="Remaind ME — pengingat pribadi dengan notifikasi Telegram.">
+<meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Remaind ME">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" class="app">
+
+  <header class="head">
+    <div class="head-txt">
+      <span id="subtitle" class="sub"></span>
+      <h1 id="title">Hari ini</h1>
+    </div>
+    <div class="head-act">
+      <span id="sync" class="sync" role="status" aria-live="polite" data-s="sync"><i></i><b>Memuat…</b></span>
+      <button id="btnTheme" class="icon-btn" type="button" data-act="toggleTheme" aria-label="Ganti mode tampilan"></button>
+      <button id="btnMenu" class="icon-btn" type="button" data-act="menu" aria-label="Pengaturan" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </header>
+
+  <main class="screens">
+
+    <!-- ===== HARI INI ===== -->
+    <section id="scr-hari" class="screen active" aria-label="Daftar pengingat">
+      <div id="banner" class="banner-warn" hidden></div>
+      <div class="hero" id="hero">
+        <div class="hero-row"><span>Progres hari ini</span><b id="heroTxt">0 dari 0 selesai</b></div>
+        <div class="bar"><i id="heroBar"></i></div>
+      </div>
+      <div class="seg" role="tablist" aria-label="Tampilan daftar">
+        <button type="button" role="tab" data-act="tab" data-v="hari" aria-selected="true">Hari ini</button>
+        <button type="button" role="tab" data-act="tab" data-v="mendatang" aria-selected="false">Mendatang</button>
+        <button type="button" role="tab" data-act="tab" data-v="semua" aria-selected="false">Semua</button>
+      </div>
+      <div id="filterKat" class="chips" aria-label="Filter kategori"></div>
+      <div id="list" class="list"></div>
+    </section>
+
+    <!-- ===== KALENDER ===== -->
+    <section id="scr-kal" class="screen" aria-label="Kalender acara">
+      <div id="kalBox" class="cal"></div>
+      <div id="kalHead" class="kal-head"></div>
+      <div id="kalList" class="list"></div>
+    </section>
+
+    <!-- ===== TAMBAH / UBAH ===== -->
+    <section id="scr-form" class="screen" aria-label="Form pengingat">
+      <form id="formTugas" class="form" autocomplete="off" novalidate>
+        <div class="field"><label for="f-judul">Judul pengingat</label>
+          <input id="f-judul" name="judul" type="text" maxlength="120" placeholder="Contoh: Kirim laporan stok" required></div>
+        <div class="field"><span class="lbl">Kategori</span><div id="f-kat" class="chips"></div></div>
+        <div class="row2">
+          <div class="field grow"><label for="f-tgl">Tanggal mulai</label><input id="f-tgl" name="tanggal" type="date" required></div>
+          <div class="field w120"><label for="f-jam">Jam mulai</label><input id="f-jam" name="jam" type="time" required></div>
+        </div>
+        <div class="field"><span class="lbl">Ingatkan sebelum mulai (boleh lebih dari satu)</span><div id="f-remind" class="chips"></div></div>
+        <div class="field only-native"><span class="lbl">Alarm di HP ini (berbunyi di volume alarm)</span><div id="f-alarm" class="chips"></div></div>
+        <div class="field"><span class="lbl">Ulangi</span><div id="f-ulang" class="chips"></div></div>
+        <div class="field"><label for="f-zoom">Link Zoom atau meeting (opsional)</label>
+          <input id="f-zoom" name="zoom" type="text" maxlength="300" placeholder="Tempel link di sini" inputmode="url"></div>
+        <div class="switch-row">
+          <div><b>Minta foto bukti</b><span>Hanya bila tugas ini perlu bukti</span></div>
+          <label class="switch"><input id="f-foto" type="checkbox" role="switch" aria-label="Minta foto bukti"><i></i></label>
+        </div>
+        <a id="fotoLink" class="tag" href="#" target="_blank" rel="noopener" hidden>Lihat foto bukti</a>
+        <p id="formErr" class="form-err" role="alert" hidden></p>
+        <button type="submit" class="btn-main" id="btnSimpan">Simpan pengingat</button>
+        <button type="button" class="btn-ghost" id="btnBatal" data-act="batalForm">Batal</button>
+        <button type="button" class="btn-danger" id="btnHapus" data-act="hapus" hidden>Hapus pengingat</button>
+      </form>
+    </section>
+
+    <!-- ===== TELEGRAM ===== -->
+    <section id="scr-set" class="screen" aria-label="Pengaturan">
+      <div class="card-box set-list">
+        <button type="button" class="set-row" data-act="go" data-v="tg"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2.5L11.5 20 14 15l7-11z"/></svg></span><span class="set-tx"><b>Notifikasi</b><small>Telegram dan WhatsApp</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="set-row" data-act="go" data-v="tema"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/></svg></span><span class="set-tx"><b>Tampilan dan sambungan</b><small>Mode, warna gradasi, teks sambutan, server</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+
+    <section id="scr-tg" class="screen" aria-label="Pengaturan notifikasi">
+      <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
+      <div class="card-box">
+        <div class="tg-status"><span id="tgDot" class="dot"></span><b id="tgState">Belum terhubung</b></div>
+        <p class="muted" id="tgHint">Hubungkan bot Telegram agar pengingat masuk ke HP walau aplikasi ditutup.</p>
+      </div>
+      <div class="card-box">
+        <b>1. Buat bot (gratis)</b>
+        <p class="muted">Buka Telegram, cari <b>@BotFather</b>, kirim <b>/newbot</b>, ikuti langkahnya, lalu salin <b>token</b> bot yang diberikan.</p>
+        <div class="field"><label for="tg-token">Token bot</label>
+          <input id="tg-token" type="password" placeholder="123456789:AAxxxxxxxx…" autocomplete="off" spellcheck="false"></div>
+        <button type="button" class="btn-main" data-act="tgToken">Simpan token</button>
+      </div>
+      <div class="card-box">
+        <b>2. Hubungkan chat</b>
+        <p class="muted">Buka bot kamu di Telegram, kirim <b>/start</b>, lalu tekan tombol di bawah. Server mengecek pesan setiap menit, jadi kadang cukup menunggu sebentar.</p>
+        <button type="button" class="btn-sec" data-act="tgHubungkan">Cek koneksi</button>
+        <button type="button" class="btn-sec" data-act="tgTes">Kirim pesan tes</button>
+        <button type="button" class="btn-ghost" data-act="tgPutus">Putuskan Telegram</button>
+      </div>
+      <div class="card-box only-native" id="alarmBox">
+        <b>Alarm HP</b>
+        <p class="muted">Alarm asli Android: berbunyi di volume alarm, tampil di layar kunci, dan tetap jalan saat aplikasi ditutup. Aktifkan per acara di form (bagian "Alarm di HP ini").</p>
+        <ul class="al-stat" id="alarmStat"></ul>
+        <button type="button" class="btn-main" data-act="alarmUji">Uji alarm (5 detik)</button>
+        <button type="button" class="btn-sec" data-act="alarmIzin">Izinkan notifikasi</button>
+        <button type="button" class="btn-sec" data-act="alarmPeng" data-v="layarPenuh">Izin layar penuh</button>
+        <button type="button" class="btn-sec" data-act="alarmPeng" data-v="baterai">Bebaskan dari hemat baterai</button>
+        <button type="button" class="btn-ghost" data-act="alarmPeng" data-v="aplikasi">Buka info aplikasi</button>
+      </div>
+      <div class="card-box" id="waBox">
+        <div class="tg-status"><span id="waDot" class="dot"></span><b id="waState">WhatsApp belum terhubung</b></div>
+        <p class="muted">Opsional, gratis lewat CallMeBot, hanya ke nomor kamu sendiri. Satu arah: tanpa tombol Selesai/Tunda. Di WhatsApp, kirim <b>I allow callmebot to send me messages</b> ke kontak bot CallMeBot (nomor ada di callmebot.com/blog/free-api-whatsapp-messages), lalu salin kunci API yang dibalas bot.</p>
+        <div class="field"><label for="wa-tel">Nomor WhatsApp (kode negara)</label>
+          <input id="wa-tel" type="tel" inputmode="numeric" placeholder="628123456789" autocomplete="off"></div>
+        <div class="field"><label for="wa-key">Kunci API CallMeBot</label>
+          <input id="wa-key" type="password" placeholder="123456" autocomplete="off" spellcheck="false"></div>
+        <button type="button" class="btn-main" data-act="waSimpan">Simpan WhatsApp</button>
+        <button type="button" class="btn-sec" data-act="waTes">Kirim pesan tes</button>
+        <button type="button" class="btn-ghost" data-act="waPutus">Putuskan WhatsApp</button>
+      </div>
+      <div class="chat" aria-label="Contoh pesan di Telegram">
+        <div class="chat-head"><span class="av"></span><b>Bot Pengingat</b></div>
+        <div class="bubble"><small>Pengingat · 10 menit lagi</small><b>Meeting tim mingguan</b><span>Hari ini pukul 09:30 · Meeting</span><span>Link: zoom.us/j/contoh</span></div>
+        <div class="kb"><button type="button" data-act="tgDemo" data-v="Selesai dicatat. Centang di aplikasi ikut diperbarui.">Selesai</button><button type="button" data-act="tgDemo" data-v="Ditunda 10 menit. Pengingat berikutnya dikirim ulang.">Tunda 10 menit</button></div>
+        <div id="tgReply" class="reply" hidden></div>
+      </div>
+    </section>
+
+    <!-- ===== TEMA ===== -->
+    <section id="scr-tema" class="screen" aria-label="Tampilan dan pengaturan">
+      <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
+      <div class="field"><span class="lbl">Mode tampilan</span><div id="t-mode" class="chips"></div></div>
+      <div class="field"><span class="lbl">Pilihan gradasi warna</span><div id="t-preset" class="presets"></div></div>
+      <div class="card-box">
+        <b>Tulisan layar sambut</b>
+        <p class="muted">Ubah sesuai keinginanmu. Tampil setiap kali aplikasi dibuka.</p>
+        <div class="field"><label for="w-title">Judul</label><input id="w-title" type="text" maxlength="30"></div>
+        <div class="field"><label for="w-msg">Pesan sambutan</label><input id="w-msg" type="text" maxlength="80"></div>
+        <button type="button" class="btn-sec" data-act="replay">Putar ulang layar sambut</button>
+      </div>
+      <div class="card-box">
+        <b>Sambungan server</b>
+        <p class="muted" id="connHint">Tempel URL Web App GAS dan kunci API. Disimpan hanya di HP ini, jadi aman dan tidak ikut ke GitHub.</p>
+        <div class="field"><label for="c-url">URL Web App (berakhiran /exec)</label><input id="c-url" type="text" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="c-key">Kunci API</label><input id="c-key" type="password" placeholder="Kunci dari Execution Log" autocomplete="off" spellcheck="false"></div>
+        <button type="button" class="btn-main" data-act="conn">Simpan dan sambungkan</button>
+      </div>
+      <div class="card-box">
+        <b>Pasang di layar depan</b>
+        <p class="muted" id="installHint">Pasang seperti aplikasi biasa agar terbuka cepat dan layar penuh.</p>
+        <button type="button" class="btn-main" id="btnInstall" data-act="install">Pasang aplikasi</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="nav" data-v="hari" style="--p:16.667%" aria-label="Menu utama">
+    <button type="button" data-act="go" data-v="hari" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4l8 7.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Hari ini</button>
+    <button type="button" class="nav-fab" data-act="go" data-v="form" aria-label="Tambah pengingat"><span class="fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Tambah</button>
+    <button type="button" data-act="go" data-v="kal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Kalender</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- dialog foto bukti -->
+  <div id="modalFoto" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mfTitle">
+      <b id="mfTitle">Tambah foto bukti?</b>
+      <p class="muted" id="mfTask"></p>
+      <input id="mfFile" type="file" accept="image/*" capture="environment" hidden>
+      <button type="button" class="btn-main" data-act="fotoPilih">Ambil atau pilih foto</button>
+      <button type="button" class="btn-ghost" data-act="fotoLewati">Lewati</button>
+    </div>
+  </div>
+
+  <!-- layar sambut -->
+  <div id="welcome" class="welcome" hidden>
+    <i class="blob b1"></i><i class="blob b2"></i>
+    <div class="w-center">
+      <span class="w-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2.2V10a4.5 4.5 0 0 0-9 0v4.8L6 17zM10 20h4"/></svg></span>
+      <h2 id="wTitle">Remaind ME</h2>
+      <span id="wMsg" class="w-msg"></span>
+    </div>
+    <div class="w-load"><i></i></div>
+    <button type="button" class="w-btn" data-act="skipWelcome">Mulai</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

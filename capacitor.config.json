@@ -1,0 +1,7 @@
+{
+  "appId": "id.remaind.me",
+  "appName": "Remaind ME",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
