@@ -202,6 +202,27 @@
   </div>
 </div>
 
+<script>
+/* Penjaga: jika aplikasi gagal mulai, tampilkan pesan galat di layar dan buka blokir layar sambutan */
+(function () {
+  var errs = [];
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) errs.push('gagal memuat ' + (t.src || t.href).split('/').slice(-2).join('/'));
+    else errs.push((e.message || 'galat') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0));
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) { errs.push('janji ditolak: ' + (e.reason && e.reason.message || e.reason)); });
+  setTimeout(function () {
+    if (window.__rmBoot) return;
+    var w = document.getElementById('welcome'); if (w) w.hidden = true;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;z-index:99999;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));background:#b3261e;color:#fff;padding:14px;border-radius:12px;font:14px/1.4 sans-serif;word-break:break-word';
+    d.textContent = 'Aplikasi gagal dimulai. ' + (errs.length ? errs.join(' | ') : 'Skrip tidak berjalan.');
+    document.body.appendChild(d);
+  }, 5000);
+})();
+</script>
+<script src="js/capacitor.js"></script>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>

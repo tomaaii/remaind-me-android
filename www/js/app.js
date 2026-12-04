@@ -695,9 +695,13 @@
     tampilSambut();
     setSync(Api.enabled() ? 'sync' : 'local', Api.enabled() ? '' : 'Isi Sambungan server di Pengaturan');
     refresh();
-    if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    if (window.Capacitor) {
+      // di dalam aplikasi Android: berkas sudah ada di APK, service worker tidak dipakai
+      if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => { /* abaikan */ });
+    } else if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('sw.js').catch(() => { /* PWA opsional */ });
     }
+    window.__rmBoot = true;
   }
   init();
 })();
