@@ -63,6 +63,32 @@ public class RemaindAlarmPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setNada(PluginCall call) {
+        String nama = call.getString("nama", AlarmNada.BAWAAN);
+        AlarmNada.simpan(getContext(), nama == null ? AlarmNada.BAWAAN : nama);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void getNada(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("nama", AlarmNada.dapatkan(getContext()));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void contoh(PluginCall call) {
+        AlarmNada.putarContoh(getContext(), call.getString("nama", AlarmNada.BAWAAN));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void hentikanContoh(PluginCall call) {
+        AlarmNada.hentikanContoh();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void status(PluginCall call) {
         Context c = getContext();
         JSObject r = new JSObject();

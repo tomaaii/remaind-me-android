@@ -92,14 +92,10 @@ public class AlarmService extends Service {
     private void mulaiSuara() {
         try {
             selesaiSuara();
-            Uri uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM);
-            if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            AlarmNada.hentikanContoh();
+            Uri uri = AlarmNada.uri(this, AlarmNada.dapatkan(this));
             pemutar = new MediaPlayer();
-            pemutar.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build());
+            pemutar.setAudioAttributes(AlarmNada.atributAlarm());
             pemutar.setDataSource(this, uri);
             pemutar.setLooping(true);
             pemutar.prepare();

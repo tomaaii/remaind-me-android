@@ -490,6 +490,16 @@
     });
     return out.sort((a, b) => a.at - b.at).slice(0, 150);
   }
+  const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital']];
+  S.nada = load('rm_nada', 'bawaan');
+  function renderNada() {
+    const el = $('#nadaList'); if (!el) return;
+    el.innerHTML = NADA.map(([id, nama]) => `<button type="button" class="chip" data-act="nada" data-v="${id}" aria-pressed="${S.nada === id}">${nama}</button>`).join('');
+  }
+  async function pilihNada(id) {
+    S.nada = id; save('rm_nada', id); renderNada();
+    try { await Alarm.setNada({ nama: id }); await Alarm.contoh({ nama: id }); } catch (e) { toast(e.message || 'Gagal memutar contoh.', true); }
+  }
   let alarmT = null;
   function jadwalAlarm() {
     if (!NATIVE) return;
@@ -498,6 +508,10 @@
   }
   async function renderAlarmStatus() {
     if (!NATIVE) return;
+    renderNada();
+    try {
+      const g = await Alarm.getNada(); if (g && g.nama) { S.nada = g.nama; save('rm_nada', S.nada); renderNada(); }
+    } catch (e) { /* abaikan */ }
     try {
       const s = await Alarm.status();
       $('#alarmStat').innerHTML = [
@@ -655,6 +669,8 @@
       case 'conn': simpanConn(); break;
       case 'menu': go(GRUP_SET.includes(S.screen) ? (S.balik || 'hari') : 'set'); break;
       case 'alarmUji': case 'alarmIzin': case 'alarmPeng': aksiAlarm(a, el); break;
+      case 'nada': pilihNada(v); break;
+      case 'nadaStop': if (NATIVE) Alarm.hentikanContoh().catch(() => { /* abaikan */ }); break;
       case 'falarm': S.F.alarm = v; $('#f-alarm').innerHTML = chipsHtml(ALARM_LBL, v, 'falarm'); break;
       case 'day': pilihHari(v); break;
       case 'calPrev': geserBulan(-1); break;

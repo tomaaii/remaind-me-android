@@ -66,8 +66,13 @@ Buat atau ubah acara → bagian **Alarm di HP ini** → pilih **Tepat waktu**, *
 - Acara yang dicentang selesai tidak berbunyi. Jika Anda menyelesaikannya lewat tombol Telegram, jadwal alarm baru diperbarui saat aplikasi dibuka.
 - Suara memakai nada alarm bawaan HP. Alarm bunyi sampai dimatikan atau maksimal 3 menit. **Tunda** menyalakan ulang 10 menit kemudian.
 
+## Memilih nada alarm
+Garis tiga (kanan atas) → **Notifikasi** → kartu **Alarm HP** → **Nada alarm**. Ketuk satu nada untuk memilih sekaligus mendengar contohnya (di volume alarm). Pilihannya: Bawaan HP, Marimba, Lonceng, Kristal, Sonar, Pagi, dan Digital. Tombol **Hentikan contoh suara** menghentikan contoh yang sedang diputar.
+
+Nada-nada ini dibuat orisinal untuk aplikasi ini, bergaya lembut seperti nada iPhone, tetapi bukan nada milik Apple (nada asli iPhone dilindungi hak cipta dan tidak bisa disertakan). Jika ingin suara sendiri, pilih **Bawaan HP** lalu ganti nada alarm bawaan di aplikasi Jam HP.
+
 ## Memperbarui aplikasi
-Setelah ada perubahan file, dari folder proyek: `git add .`, `git commit -m "update"`, `git push`. GitHub membangun APK baru di Releases. Pasang di atas yang lama (tanpa uninstall); data dan pengaturan tetap ada karena APK memakai kunci tanda tangan yang sama.
+Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Replace**. Folder tersembunyi `.git` tidak akan terhapus. Lalu dari folder proyek: `git add .`, `git commit -m "update"`, `git push`. GitHub membangun APK baru di Releases. Pasang di atas yang lama (tanpa uninstall); data dan pengaturan tetap ada karena APK memakai kunci tanda tangan yang sama.
 
 ## Masalah umum
 | Gejala | Penyebab / solusi |
