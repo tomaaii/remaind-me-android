@@ -24,14 +24,26 @@ public class AlarmScheduler {
         return PendingIntent.getBroadcast(c, 0, i, flag | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    public static void pasang(Context c, String id, long at, String judul, String isi) {
+    /** @return true jika berhasil dijadwalkan (tepat waktu atau cadangan). */
+    public static boolean pasang(Context c, String id, long at, String judul, String isi) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
+        if (am == null) return false;
         Intent buka = new Intent(c, MainActivity.class);
         PendingIntent tampil = PendingIntent.getActivity(c, 0, buka,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent pi = buatPi(c, id, at, judul, isi, PendingIntent.FLAG_UPDATE_CURRENT);
-        am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, tampil), pi);
+        try {
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, tampil), pi);
+            return true;
+        } catch (SecurityException e) {
+            // Tanpa izin alarm tepat waktu: pakai jadwal biasa (bisa meleset beberapa menit)
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                return true;
+            } catch (Exception e2) {
+                return false;
+            }
+        }
     }
 
     public static void batal(Context c, String id) {
@@ -58,8 +70,7 @@ public class AlarmScheduler {
             if (o == null) continue;
             long at = o.optLong("at", 0);
             if (at <= sekarang) continue;
-            pasang(c, o.optString("id"), at, o.optString("judul", "Pengingat"), o.optString("isi", ""));
-            simpan.put(o);
+            if (pasang(c, o.optString("id"), at, o.optString("judul", "Pengingat"), o.optString("isi", ""))) simpan.put(o);
         }
         AlarmStore.simpan(c, simpan);
         return simpan.length();

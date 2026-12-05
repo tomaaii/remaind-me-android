@@ -78,6 +78,7 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 | Gejala | Penyebab / solusi |
 |---|---|
 | Actions merah | Salin baris galat terakhir ke saya. |
+| Alarm acara tidak berbunyi padahal Uji alarm berbunyi | Buka kartu Alarm HP: baris "alarm terjadwal" harus hijau. Jika merah, buka acara dan pilih Tepat waktu/10 menit pada "Alarm di HP ini", lalu simpan. Kartu acara harus berlabel Alarm HP. |
 | Uji alarm tidak berbunyi sama sekali | Cek kartu Alarm HP: semua status harus hijau. Pastikan volume **alarm** tidak nol dan mode senyap tidak memblokir. |
 | Berbunyi tapi layar tidak menyala | Aktifkan Izin layar penuh dan izin tampil di layar kunci (Xiaomi). |
 | Alarm tidak bunyi setelah beberapa jam | Hemat baterai belum "Tanpa batasan" atau Mulai otomatis mati. |

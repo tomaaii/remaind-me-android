@@ -57,9 +57,9 @@ public class RemaindAlarmPlugin extends Plugin {
     /** Alarm uji yang berbunyi 5 detik lagi. */
     @PluginMethod
     public void uji(PluginCall call) {
-        AlarmScheduler.pasang(getContext(), "uji", System.currentTimeMillis() + 5000,
+        boolean ok = AlarmScheduler.pasang(getContext(), "uji", System.currentTimeMillis() + 5000,
                 "Tes alarm", "Jika ini berbunyi keras, alarm sudah siap.");
-        call.resolve();
+        if (ok) call.resolve(); else call.reject("Sistem menolak jadwal alarm. Cek izin aplikasi.");
     }
 
     @PluginMethod
@@ -101,6 +101,16 @@ public class RemaindAlarmPlugin extends Plugin {
         r.put("layarPenuh", layarPenuh);
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         r.put("baterai", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        JSONArray daftar = AlarmStore.baca(c);
+        long berikut = 0;
+        for (int i = 0; i < daftar.length(); i++) {
+            JSONObject o = daftar.optJSONObject(i);
+            if (o == null) continue;
+            long at = o.optLong("at", 0);
+            if (at > System.currentTimeMillis() && (berikut == 0 || at < berikut)) berikut = at;
+        }
+        r.put("jumlah", daftar.length());
+        r.put("berikut", berikut);
         call.resolve(r);
     }
 

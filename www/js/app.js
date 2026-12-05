@@ -504,7 +504,13 @@
   function jadwalAlarm() {
     if (!NATIVE) return;
     clearTimeout(alarmT);
-    alarmT = setTimeout(() => { Alarm.sinkron({ items: hitungAlarm() }).catch(() => { /* abaikan */ }); }, 600);
+    alarmT = setTimeout(() => {
+      const items = hitungAlarm();
+      Alarm.sinkron({ items }).then((r) => {
+        if (r && r.jumlah < items.length) toast('Sebagian alarm gagal dijadwalkan. Cek izin aplikasi.', true);
+        if (S.screen === 'tg') renderAlarmStatus();
+      }).catch((e) => { toast('Alarm gagal dijadwalkan: ' + ((e && e.message) || 'izin ditolak'), true); });
+    }, 600);
   }
   async function renderAlarmStatus() {
     if (!NATIVE) return;
@@ -517,7 +523,9 @@
       $('#alarmStat').innerHTML = [
         [s.notifikasi, 'Notifikasi diizinkan', 'Notifikasi belum diizinkan'],
         [s.layarPenuh, 'Layar penuh di layar kunci diizinkan', 'Layar penuh belum diizinkan'],
-        [s.baterai, 'Bebas dari hemat baterai', 'Masih dibatasi hemat baterai']
+        [s.baterai, 'Bebas dari hemat baterai', 'Masih dibatasi hemat baterai'],
+        [s.jumlah > 0, s.jumlah + ' alarm terjadwal, berikutnya ' + (s.berikut ? new Date(s.berikut).toLocaleString('id-ID', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'),
+          'Belum ada alarm terjadwal. Pilih Alarm di HP ini pada form acara.']
       ].map((x) => `<li class="${x[0] ? 'ok' : ''}">${x[0] ? x[1] : x[2]}</li>`).join('');
     } catch (e) { /* abaikan */ }
   }
