@@ -19,62 +19,77 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.widget.RemoteViews;
 
 import androidx.core.app.NotificationCompat;
 
 /**
- * Membunyikan alarm di saluran volume ALARM (bukan volume notifikasi),
- * berulang sampai dimatikan atau 3 menit berlalu.
+ * Menampilkan pengingat: pop-up + layar penuh, dengan atau tanpa suara.
+ * Bersuara: berbunyi di volume ALARM (bukan volume notifikasi), berulang sampai dimatikan atau 3 menit.
+ * Setelah itu (atau tanpa suara) pengingat tetap tampil sebagai notifikasi sampai pengguna menutupnya.
  */
 public class AlarmService extends Service {
     public static final String AKSI_BUNYI = "id.remaind.me.BUNYI";
     public static final String AKSI_STOP = "id.remaind.me.STOP";
     public static final String AKSI_TUNDA = "id.remaind.me.TUNDA";
     public static final String SIARAN_BERHENTI = "id.remaind.me.ALARM_BERHENTI";
+    public static final String SIARAN_SENYAP = "id.remaind.me.ALARM_SENYAP";
     static final String CH_ALARM = "alarm_remaind";
     static final String CH_CADANGAN = "alarm_cadangan";
     static final int NOTIF_ID = 4242;
     static final long BATAS_BUNYI_MS = 3 * 60 * 1000L;
+    static final long BATAS_SENYAP_MS = 15 * 1000L;
     static final long TUNDA_MS = 10 * 60 * 1000L;
 
     private MediaPlayer pemutar;
     private Vibrator getar;
     private PowerManager.WakeLock kunci;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable otomatisBerhenti = () -> berhenti();
+    private final Runnable otomatis = () -> senyapkan();
     private String idAktif = "";
     private String judulAktif = "Pengingat";
     private String isiAktif = "";
+    private boolean suaraAktif = true;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String aksi = intent == null ? null : intent.getAction();
+        if (intent != null) {
+            String id = intent.getStringExtra("id");
+            String judul = intent.getStringExtra("judul");
+            String isi = intent.getStringExtra("isi");
+            if (id != null) idAktif = id;
+            if (judul != null) judulAktif = judul;
+            if (isi != null) isiAktif = isi;
+            suaraAktif = intent.getBooleanExtra("suara", true);
+        }
         if (AKSI_STOP.equals(aksi)) {
             berhenti();
             return START_NOT_STICKY;
         }
         if (AKSI_TUNDA.equals(aksi)) {
-            AlarmScheduler.pasang(this, idAktif + "|tunda", System.currentTimeMillis() + TUNDA_MS, judulAktif, isiAktif);
+            String idTunda = idAktif.endsWith("|tunda") ? idAktif : idAktif + "|tunda";
+            AlarmScheduler.pasang(this, idTunda, System.currentTimeMillis() + TUNDA_MS, judulAktif, isiAktif, suaraAktif);
             berhenti();
             return START_NOT_STICKY;
         }
-        if (intent != null) {
-            idAktif = intent.getStringExtra("id") == null ? "" : intent.getStringExtra("id");
-            judulAktif = intent.getStringExtra("judul") == null ? "Pengingat" : intent.getStringExtra("judul");
-            isiAktif = intent.getStringExtra("isi") == null ? "" : intent.getStringExtra("isi");
-        }
         buatSaluran(this);
-        Notification n = bangunNotif(this, CH_ALARM, judulAktif, isiAktif, true);
+        Notification n = bangunNotif(this, CH_ALARM, idAktif, judulAktif, isiAktif, suaraAktif, true, true, true);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
             startForeground(NOTIF_ID, n);
         }
         ambilKunci();
-        mulaiSuara();
-        mulaiGetar();
-        handler.removeCallbacks(otomatisBerhenti);
-        handler.postDelayed(otomatisBerhenti, BATAS_BUNYI_MS);
+        handler.removeCallbacks(otomatis);
+        if (suaraAktif) {
+            mulaiSuara();
+            mulaiGetar();
+            handler.postDelayed(otomatis, BATAS_BUNYI_MS);
+        } else {
+            getarSekali();
+            handler.postDelayed(otomatis, BATAS_SENYAP_MS);
+        }
         return START_NOT_STICKY;
     }
 
@@ -85,6 +100,13 @@ public class AlarmService extends Service {
                 kunci = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "remaind:alarm");
                 kunci.acquire(BATAS_BUNYI_MS + 5000);
             }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void lepasKunci() {
+        try {
+            if (kunci != null && kunci.isHeld()) kunci.release();
         } catch (Exception ignored) {
         }
     }
@@ -132,18 +154,64 @@ public class AlarmService extends Service {
         }
     }
 
-    private void berhenti() {
-        handler.removeCallbacks(otomatisBerhenti);
-        selesaiSuara();
+    @SuppressWarnings("deprecation")
+    private void getarSekali() {
+        try {
+            getar = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (getar != null && getar.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= 26) {
+                    getar.vibrate(VibrationEffect.createOneShot(400, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    getar.vibrate(400);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void hentikanGetar() {
         try {
             if (getar != null) getar.cancel();
         } catch (Exception ignored) {
         }
+    }
+
+    /** Suara berhenti, tetapi pengingat tetap tampil sebagai notifikasi sampai pengguna menutupnya. */
+    @SuppressWarnings("deprecation")
+    private void senyapkan() {
+        handler.removeCallbacks(otomatis);
+        selesaiSuara();
+        hentikanGetar();
+        lepasKunci();
         try {
-            if (kunci != null && kunci.isHeld()) kunci.release();
+            stopForeground(false);
         } catch (Exception ignored) {
         }
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.notify(NOTIF_ID, bangunNotif(this, CH_ALARM, idAktif, judulAktif, isiAktif, suaraAktif, false, true, false));
+            }
+        } catch (Exception ignored) {
+        }
+        Intent siaran = new Intent(SIARAN_SENYAP);
+        siaran.setPackage(getPackageName());
+        sendBroadcast(siaran);
+        stopSelf();
+    }
+
+    /** Pengguna menekan Matikan/Selesai/Tunda: semuanya dihentikan dan notifikasi dihapus. */
+    private void berhenti() {
+        handler.removeCallbacks(otomatis);
+        selesaiSuara();
+        hentikanGetar();
+        lepasKunci();
         stopForeground(true);
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(NOTIF_ID);
+        } catch (Exception ignored) {
+        }
         Intent siaran = new Intent(SIARAN_BERHENTI);
         siaran.setPackage(getPackageName());
         sendBroadcast(siaran);
@@ -152,16 +220,10 @@ public class AlarmService extends Service {
 
     @Override
     public void onDestroy() {
-        handler.removeCallbacks(otomatisBerhenti);
+        handler.removeCallbacks(otomatis);
         selesaiSuara();
-        try {
-            if (getar != null) getar.cancel();
-        } catch (Exception ignored) {
-        }
-        try {
-            if (kunci != null && kunci.isHeld()) kunci.release();
-        } catch (Exception ignored) {
-        }
+        hentikanGetar();
+        lepasKunci();
         super.onDestroy();
     }
 
@@ -193,28 +255,50 @@ public class AlarmService extends Service {
         nm.createNotificationChannel(cadangan);
     }
 
-    static Notification bangunNotif(Context c, String saluran, String judul, String isi, boolean denganAksi) {
-        Intent layar = new Intent(c, AlarmActivity.class);
-        layar.putExtra("judul", judul);
-        layar.putExtra("isi", isi);
+    private static Intent extras(Intent i, String id, String judul, String isi, boolean suara) {
+        i.putExtra("id", id);
+        i.putExtra("judul", judul);
+        i.putExtra("isi", isi);
+        i.putExtra("suara", suara);
+        return i;
+    }
+
+    static Notification bangunNotif(Context c, String saluran, String id, String judul, String isi, boolean suara,
+                                    boolean ongoing, boolean denganAksi, boolean layarPenuh) {
+        AlarmTema t = AlarmTema.muat(c);
+        Intent layar = extras(new Intent(c, AlarmActivity.class), id, judul, isi, suara);
         layar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent buka = PendingIntent.getActivity(c, 1, layar,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        String teksIsi = isi.isEmpty() ? "Waktunya sekarang" : isi;
+        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.notif_alarm);
+        rv.setTextViewText(R.id.nt_judul, judul);
+        rv.setTextViewText(R.id.nt_isi, teksIsi);
+        rv.setTextColor(R.id.nt_judul, t.teks);
+        rv.setTextColor(R.id.nt_isi, t.teks);
+        rv.setInt(R.id.nt_root, "setBackgroundColor", t.bgA);
+
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, saluran)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle(judul)
-                .setContentText(isi.isEmpty() ? "Waktunya sekarang" : isi)
+                .setContentText(teksIsi)
+                .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
+                .setCustomContentView(rv)
+                .setCustomHeadsUpContentView(rv)
+                .setColor(t.tb1)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setOngoing(denganAksi)
-                .setAutoCancel(!denganAksi)
-                .setFullScreenIntent(buka, true)
+                .setOngoing(ongoing)
+                .setOnlyAlertOnce(!layarPenuh)
+                .setAutoCancel(false)
                 .setContentIntent(buka);
+        if (layarPenuh) b.setFullScreenIntent(buka, true);
         if (denganAksi) {
-            Intent stop = new Intent(c, AlarmService.class).setAction(AKSI_STOP);
-            Intent tunda = new Intent(c, AlarmService.class).setAction(AKSI_TUNDA);
-            b.addAction(0, "Matikan", PendingIntent.getService(c, 2, stop,
+            Intent stop = extras(new Intent(c, AlarmService.class).setAction(AKSI_STOP), id, judul, isi, suara);
+            Intent tunda = extras(new Intent(c, AlarmService.class).setAction(AKSI_TUNDA), id, judul, isi, suara);
+            b.addAction(0, suara ? "Matikan" : "Selesai", PendingIntent.getService(c, 2, stop,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             b.addAction(0, "Tunda 10 menit", PendingIntent.getService(c, 3, tunda,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
@@ -222,13 +306,14 @@ public class AlarmService extends Service {
         return b.build();
     }
 
-    /** Dipakai jika layanan latar tidak boleh dimulai: notifikasi penting dengan suara alarm. */
-    static void notifCadangan(Context c, String judul, String isi) {
+    /** Dipakai jika layanan latar tidak boleh dimulai: notifikasi penting (bersuara alarm bila suara aktif). */
+    static void notifCadangan(Context c, String id, String judul, String isi, boolean suara) {
         try {
             buatSaluran(c);
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) {
-                nm.notify((int) (System.currentTimeMillis() % 100000) + 10, bangunNotif(c, CH_CADANGAN, judul, isi, false));
+                nm.notify((int) (System.currentTimeMillis() % 100000) + 10,
+                        bangunNotif(c, suara ? CH_CADANGAN : CH_ALARM, id, judul, isi, suara, false, false, true));
             }
         } catch (Exception ignored) {
         }

@@ -42,6 +42,7 @@ public class RemaindAlarmPlugin extends Plugin {
                     n.put("at", o.getLong("at"));
                     n.put("judul", o.optString("judul", "Pengingat"));
                     n.put("isi", o.optString("isi", ""));
+                    n.put("suara", o.optBoolean("suara", true));
                     bersih.put(n);
                 }
             }
@@ -57,9 +58,20 @@ public class RemaindAlarmPlugin extends Plugin {
     /** Alarm uji yang berbunyi 5 detik lagi. */
     @PluginMethod
     public void uji(PluginCall call) {
+        Boolean suaraArg = call.getBoolean("suara", true);
+        boolean suara = suaraArg == null || suaraArg;
         boolean ok = AlarmScheduler.pasang(getContext(), "uji", System.currentTimeMillis() + 5000,
-                "Tes alarm", "Jika ini berbunyi keras, alarm sudah siap.");
+                suara ? "Tes alarm" : "Tes pop-up",
+                suara ? "Jika ini berbunyi keras, alarm sudah siap." : "Pop-up tanpa suara tampil seperti ini.", suara);
         if (ok) call.resolve(); else call.reject("Sistem menolak jadwal alarm. Cek izin aplikasi.");
+    }
+
+    /** Warna layar penuh dan pop-up alarm: bgA, bgB, teks, tb1, tb2 (#RRGGBB), gaya (solid|gradasi). */
+    @PluginMethod
+    public void setTema(PluginCall call) {
+        AlarmTema.simpan(getContext(), call.getString("bgA"), call.getString("bgB"), call.getString("teks"),
+                call.getString("tb1"), call.getString("tb2"), "gradasi".equals(call.getString("gaya")));
+        call.resolve();
     }
 
     @PluginMethod

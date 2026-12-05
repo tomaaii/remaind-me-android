@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -15,14 +14,18 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.TextClock;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
-/** Layar penuh yang tampil di atas layar kunci saat alarm berbunyi. */
+/** Layar penuh yang tampil di atas layar kunci saat pengingat tiba. Warna mengikuti pilihan pengguna. */
 public class AlarmActivity extends Activity {
     private TextView judulView;
     private TextView isiView;
+    private Button tombolUtama;
+    private String idAktif = "";
+    private boolean suara = true;
     private BroadcastReceiver penerima;
 
     @Override
@@ -37,57 +40,100 @@ public class AlarmActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        AlarmTema t = AlarmTema.muat(this);
+        try {
+            getWindow().setStatusBarColor(t.bgA);
+            getWindow().setNavigationBarColor(t.gradasi ? t.bgB : t.bgA);
+        } catch (Exception ignored) {
+        }
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(28), dp(28), dp(28), dp(28));
-        root.setBackgroundColor(Color.parseColor("#0B2E3A"));
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setPadding(dp(24), dp(40), dp(24), dp(32));
+        if (t.gradasi) {
+            root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{t.bgA, t.bgB}));
+        } else {
+            root.setBackgroundColor(t.bgA);
+        }
 
-        TextView ikon = new TextView(this);
-        ikon.setText("⏰");
-        ikon.setTextSize(64);
-        ikon.setGravity(Gravity.CENTER);
-        root.addView(ikon);
+        View atas = new View(this);
+        root.addView(atas, new LinearLayout.LayoutParams(1, 0, 1f));
+
+        TextView chip = new TextView(this);
+        chip.setText("PENGINGAT");
+        chip.setTextColor(t.teks);
+        chip.setTextSize(12);
+        chip.setTypeface(Typeface.DEFAULT_BOLD);
+        chip.setLetterSpacing(0.12f);
+        chip.setPadding(dp(14), dp(5), dp(14), dp(5));
+        GradientDrawable garis = new GradientDrawable();
+        garis.setColor(0x00000000);
+        garis.setStroke(dp(2), t.teks);
+        garis.setCornerRadius(dp(99));
+        chip.setBackground(garis);
+        root.addView(chip, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextClock jam = new TextClock(this);
+        jam.setFormat24Hour("HH:mm");
+        jam.setFormat12Hour("HH:mm");
+        jam.setTextColor(t.teks);
+        jam.setTextSize(88);
+        jam.setTypeface(Typeface.DEFAULT_BOLD);
+        jam.setGravity(Gravity.CENTER);
+        jam.setPadding(0, dp(12), 0, dp(4));
+        root.addView(jam);
 
         judulView = new TextView(this);
-        judulView.setTextColor(Color.WHITE);
-        judulView.setTextSize(30);
+        judulView.setTextColor(t.teks);
+        judulView.setTextSize(28);
         judulView.setTypeface(Typeface.DEFAULT_BOLD);
         judulView.setGravity(Gravity.CENTER);
-        judulView.setPadding(0, dp(16), 0, dp(8));
+        judulView.setPadding(0, dp(8), 0, dp(6));
         root.addView(judulView);
 
         isiView = new TextView(this);
-        isiView.setTextColor(Color.parseColor("#B8D4DC"));
+        isiView.setTextColor(t.teks);
+        isiView.setAlpha(0.85f);
         isiView.setTextSize(18);
         isiView.setGravity(Gravity.CENTER);
-        isiView.setPadding(0, 0, 0, dp(40));
         root.addView(isiView);
 
-        root.addView(tombol("Matikan", "#FF5A5F", Color.WHITE, v -> kirim(AlarmService.AKSI_STOP)));
-        root.addView(tombol("Tunda 10 menit", "#1F5666", Color.WHITE, v -> kirim(AlarmService.AKSI_TUNDA)));
+        View tengah = new View(this);
+        root.addView(tengah, new LinearLayout.LayoutParams(1, 0, 1f));
+
+        tombolUtama = tombol("Matikan", t.tb1, t.teks, v -> kirim(AlarmService.AKSI_STOP));
+        root.addView(tombolUtama);
+        root.addView(tombol("Tunda 10 menit", t.tb2, t.teks, v -> kirim(AlarmService.AKSI_TUNDA)));
         setContentView(root);
         tampil(getIntent());
 
         penerima = new BroadcastReceiver() {
             @Override
             public void onReceive(Context c, Intent i) {
-                finish();
+                if (AlarmService.SIARAN_SENYAP.equals(i.getAction())) {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    finish();
+                }
             }
         };
-        ContextCompat.registerReceiver(this, penerima, new IntentFilter(AlarmService.SIARAN_BERHENTI),
-                ContextCompat.RECEIVER_NOT_EXPORTED);
+        IntentFilter f = new IntentFilter(AlarmService.SIARAN_BERHENTI);
+        f.addAction(AlarmService.SIARAN_SENYAP);
+        ContextCompat.registerReceiver(this, penerima, f, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
-    private Button tombol(String teks, String warna, int warnaTeks, View.OnClickListener klik) {
+    private Button tombol(String teks, int warna, int garisWarna, View.OnClickListener klik) {
         Button t = new Button(this);
         t.setText(teks);
         t.setAllCaps(false);
         t.setTextSize(20);
-        t.setTextColor(warnaTeks);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(AlarmTema.kontras(warna));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor(warna));
-        bg.setCornerRadius(dp(32));
+        bg.setColor(warna);
+        bg.setStroke(dp(3), garisWarna);
+        bg.setCornerRadius(dp(20));
         t.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64));
         lp.setMargins(0, dp(8), 0, dp(8));
@@ -97,15 +143,24 @@ public class AlarmActivity extends Activity {
     }
 
     private void kirim(String aksi) {
-        startService(new Intent(this, AlarmService.class).setAction(aksi));
+        Intent i = new Intent(this, AlarmService.class).setAction(aksi);
+        i.putExtra("id", idAktif);
+        i.putExtra("judul", judulView.getText().toString());
+        i.putExtra("isi", isiView.getText().toString());
+        i.putExtra("suara", suara);
+        startService(i);
         finish();
     }
 
     private void tampil(Intent i) {
         String j = i == null ? null : i.getStringExtra("judul");
         String s = i == null ? null : i.getStringExtra("isi");
+        String id = i == null ? null : i.getStringExtra("id");
+        suara = i == null || i.getBooleanExtra("suara", true);
+        idAktif = id == null ? "" : id;
         judulView.setText(j == null ? "Pengingat" : j);
         isiView.setText(s == null ? "" : s);
+        tombolUtama.setText(suara ? "Matikan" : "Selesai");
     }
 
     @Override

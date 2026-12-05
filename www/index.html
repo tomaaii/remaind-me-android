@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Remaind ME</title>
-<meta name="description" content="Remaind ME — pengingat pribadi dengan notifikasi Telegram.">
-<meta name="theme-color" content="#0F766E">
+<meta name="description" content="Remaind ME — pengingat pribadi dengan alarm layar penuh.">
+<meta name="theme-color" content="#FF7A59">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Remaind ME">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -39,9 +39,10 @@
     <section id="scr-hari" class="screen active" aria-label="Daftar pengingat">
       <div id="banner" class="banner-warn" hidden></div>
       <div class="hero" id="hero">
-        <div class="hero-row"><span>Progres hari ini</span><b id="heroTxt">0 dari 0 selesai</b></div>
-        <div class="bar"><i id="heroBar"></i></div>
+        <div class="hero-tx"><small id="heroDate"></small><b id="heroTxt">0 tugas</b></div>
+        <div class="ring" id="heroRing" style="--pct:0%"><span id="heroNum">0/0</span></div>
       </div>
+      <div id="strip" class="strip" aria-label="Pilih tanggal"></div>
       <div class="seg" role="tablist" aria-label="Tampilan daftar">
         <button type="button" role="tab" data-act="tab" data-v="hari" aria-selected="true">Hari ini</button>
         <button type="button" role="tab" data-act="tab" data-v="mendatang" aria-selected="false">Mendatang</button>
@@ -68,8 +69,9 @@
           <div class="field grow"><label for="f-tgl">Tanggal mulai</label><input id="f-tgl" name="tanggal" type="date" required></div>
           <div class="field w120"><label for="f-jam">Jam mulai</label><input id="f-jam" name="jam" type="time" required></div>
         </div>
-        <div class="field"><span class="lbl">Ingatkan sebelum mulai (boleh lebih dari satu)</span><div id="f-remind" class="chips"></div></div>
-        <div class="field only-native"><span class="lbl">Alarm di HP ini (berbunyi di volume alarm)</span><div id="f-alarm" class="chips"></div></div>
+        <div class="field"><span class="lbl">Pop-up pengingat sebelum mulai (boleh lebih dari satu)</span><div id="f-remind" class="chips"></div></div>
+        <div class="switch-row only-native"><div><b>Suara alarm</b><span>Berbunyi di volume alarm HP. Jika mati, pop-up layar penuh tetap muncul tanpa suara dan tetap tampil sampai Anda menutupnya.</span></div>
+          <label class="switch"><input id="f-suara" type="checkbox" role="switch" aria-label="Suara alarm" checked><i></i></label></div>
         <div class="field"><span class="lbl">Ulangi</span><div id="f-ulang" class="chips"></div></div>
         <div class="field"><label for="f-zoom">Link Zoom atau meeting (opsional)</label>
           <input id="f-zoom" name="zoom" type="text" maxlength="300" placeholder="Tempel link di sini" inputmode="url"></div>
@@ -85,63 +87,62 @@
       </form>
     </section>
 
-    <!-- ===== TELEGRAM ===== -->
+    <!-- ===== PENGATURAN ===== -->
     <section id="scr-set" class="screen" aria-label="Pengaturan">
       <div class="card-box set-list">
-        <button type="button" class="set-row" data-act="go" data-v="tg"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2.5L11.5 20 14 15l7-11z"/></svg></span><span class="set-tx"><b>Notifikasi</b><small>Telegram dan WhatsApp</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button type="button" class="set-row" data-act="go" data-v="tema"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/></svg></span><span class="set-tx"><b>Tampilan dan sambungan</b><small>Mode, warna gradasi, teks sambutan, server</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="set-row" data-act="go" data-v="alarm"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/></svg></span><span class="set-tx"><b>Alarm dan nada</b><small>Nada, izin, uji alarm</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="set-row" data-act="go" data-v="warna"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 17h6"/></svg></span><span class="set-tx"><b>Warna layar alarm</b><small>Latar, tulisan, tombol, pop-up</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="set-row" data-act="go" data-v="tema"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/></svg></span><span class="set-tx"><b>Tampilan dan sambungan</b><small>Mode, warna aplikasi, teks sambutan, server</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </section>
 
-    <section id="scr-tg" class="screen" aria-label="Pengaturan notifikasi">
+    <!-- ===== ALARM ===== -->
+    <section id="scr-alarm" class="screen" aria-label="Alarm dan nada">
       <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
-      <div class="card-box">
-        <div class="tg-status"><span id="tgDot" class="dot"></span><b id="tgState">Belum terhubung</b></div>
-        <p class="muted" id="tgHint">Hubungkan bot Telegram agar pengingat masuk ke HP walau aplikasi ditutup.</p>
-      </div>
-      <div class="card-box">
-        <b>1. Buat bot (gratis)</b>
-        <p class="muted">Buka Telegram, cari <b>@BotFather</b>, kirim <b>/newbot</b>, ikuti langkahnya, lalu salin <b>token</b> bot yang diberikan.</p>
-        <div class="field"><label for="tg-token">Token bot</label>
-          <input id="tg-token" type="password" placeholder="123456789:AAxxxxxxxx…" autocomplete="off" spellcheck="false"></div>
-        <button type="button" class="btn-main" data-act="tgToken">Simpan token</button>
-      </div>
-      <div class="card-box">
-        <b>2. Hubungkan chat</b>
-        <p class="muted">Buka bot kamu di Telegram, kirim <b>/start</b>, lalu tekan tombol di bawah. Server mengecek pesan setiap menit, jadi kadang cukup menunggu sebentar.</p>
-        <button type="button" class="btn-sec" data-act="tgHubungkan">Cek koneksi</button>
-        <button type="button" class="btn-sec" data-act="tgTes">Kirim pesan tes</button>
-        <button type="button" class="btn-ghost" data-act="tgPutus">Putuskan Telegram</button>
-      </div>
+      <div class="card-box not-native"><b>Alarm HP</b><p class="muted">Alarm layar penuh hanya tersedia di aplikasi Android (APK). Di browser, fitur ini tidak aktif.</p></div>
       <div class="card-box only-native" id="alarmBox">
         <b>Alarm HP</b>
-        <p class="muted">Alarm asli Android: berbunyi di volume alarm, tampil di layar kunci, dan tetap jalan saat aplikasi ditutup. Aktifkan per acara di form (bagian "Alarm di HP ini").</p>
+        <p class="muted">Setiap pengingat membunyikan alarm asli Android: di volume alarm, tampil di layar kunci, dan tetap jalan saat aplikasi ditutup. Suara bisa dimatikan per pengingat di form; pop-up layar penuh tetap muncul.</p>
         <ul class="al-stat" id="alarmStat"></ul>
         <span class="lbl">Nada alarm (ketuk untuk mendengar contoh)</span>
         <div id="nadaList" class="chips"></div>
         <button type="button" class="btn-ghost" data-act="nadaStop">Hentikan contoh suara</button>
-        <button type="button" class="btn-main" data-act="alarmUji">Uji alarm (5 detik)</button>
+        <button type="button" class="btn-main" data-act="alarmUji">Uji alarm bersuara (5 detik)</button>
+        <button type="button" class="btn-sec" data-act="alarmUjiSenyap">Uji pop-up tanpa suara (5 detik)</button>
         <button type="button" class="btn-sec" data-act="alarmIzin">Izinkan notifikasi</button>
         <button type="button" class="btn-sec" data-act="alarmPeng" data-v="layarPenuh">Izin layar penuh</button>
         <button type="button" class="btn-sec" data-act="alarmPeng" data-v="baterai">Bebaskan dari hemat baterai</button>
         <button type="button" class="btn-ghost" data-act="alarmPeng" data-v="aplikasi">Buka info aplikasi</button>
       </div>
-      <div class="card-box" id="waBox">
-        <div class="tg-status"><span id="waDot" class="dot"></span><b id="waState">WhatsApp belum terhubung</b></div>
-        <p class="muted">Opsional, gratis lewat CallMeBot, hanya ke nomor kamu sendiri. Satu arah: tanpa tombol Selesai/Tunda. Di WhatsApp, kirim <b>I allow callmebot to send me messages</b> ke kontak bot CallMeBot (nomor ada di callmebot.com/blog/free-api-whatsapp-messages), lalu salin kunci API yang dibalas bot.</p>
-        <div class="field"><label for="wa-tel">Nomor WhatsApp (kode negara)</label>
-          <input id="wa-tel" type="tel" inputmode="numeric" placeholder="628123456789" autocomplete="off"></div>
-        <div class="field"><label for="wa-key">Kunci API CallMeBot</label>
-          <input id="wa-key" type="password" placeholder="123456" autocomplete="off" spellcheck="false"></div>
-        <button type="button" class="btn-main" data-act="waSimpan">Simpan WhatsApp</button>
-        <button type="button" class="btn-sec" data-act="waTes">Kirim pesan tes</button>
-        <button type="button" class="btn-ghost" data-act="waPutus">Putuskan WhatsApp</button>
-      </div>
-      <div class="chat" aria-label="Contoh pesan di Telegram">
-        <div class="chat-head"><span class="av"></span><b>Bot Pengingat</b></div>
-        <div class="bubble"><small>Pengingat · 10 menit lagi</small><b>Meeting tim mingguan</b><span>Hari ini pukul 09:30 · Meeting</span><span>Link: zoom.us/j/contoh</span></div>
-        <div class="kb"><button type="button" data-act="tgDemo" data-v="Selesai dicatat. Centang di aplikasi ikut diperbarui.">Selesai</button><button type="button" data-act="tgDemo" data-v="Ditunda 10 menit. Pengingat berikutnya dikirim ulang.">Tunda 10 menit</button></div>
-        <div id="tgReply" class="reply" hidden></div>
+    </section>
+
+    <!-- ===== WARNA LAYAR ALARM ===== -->
+    <section id="scr-warna" class="screen" aria-label="Warna layar alarm">
+      <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
+      <div class="card-box not-native"><b>Warna layar alarm</b><p class="muted">Pengaturan ini berlaku untuk layar penuh dan pop-up alarm di aplikasi Android (APK).</p></div>
+      <div class="only-native" id="warnaBox">
+        <div class="at-prev" id="atPrev" aria-label="Pratinjau layar alarm">
+          <span class="at-chip" id="atChip">PENGINGAT</span>
+          <b class="at-clock" id="atClock">14:00</b>
+          <b class="at-judul" id="atJudul">Rapat mingguan tim</b>
+          <span class="at-isi" id="atIsi">14:00 · Meeting</span>
+          <span class="at-btn" id="atB1">Matikan</span>
+          <span class="at-btn" id="atB2">Tunda 10 menit</span>
+        </div>
+        <div class="at-notif" id="atNotif" aria-label="Pratinjau pop-up"><b>Rapat mingguan tim</b><span>14:00 · Meeting</span></div>
+        <p class="muted">Pop-up notifikasi memakai warna latar pertama, warna tulisan, dan warna tombol utama.</p>
+        <p class="form-err" id="atWarn" role="status" hidden>Kontras tulisan dan latar terlalu rendah, tulisan sulit dibaca.</p>
+        <div class="field"><span class="lbl">Tema siap pakai</span><div id="atPreset" class="chips"></div></div>
+        <div class="field"><span class="lbl">Gaya latar</span><div id="atGaya" class="chips"></div></div>
+        <div class="card-box clr-box">
+          <label class="clr"><span>Warna latar</span><input id="at-bgA" type="color" data-at="bgA"></label>
+          <label class="clr" id="clrB"><span>Warna latar kedua</span><input id="at-bgB" type="color" data-at="bgB"></label>
+          <label class="clr"><span>Warna tulisan</span><input id="at-teks" type="color" data-at="teks"></label>
+          <label class="clr"><span>Tombol utama (Matikan)</span><input id="at-tb1" type="color" data-at="tb1"></label>
+          <label class="clr"><span>Tombol tunda</span><input id="at-tb2" type="color" data-at="tb2"></label>
+        </div>
+        <button type="button" class="btn-main" data-act="alarmUji">Uji tampilan (5 detik)</button>
+        <button type="button" class="btn-ghost" data-act="atReset">Kembalikan ke Bold Pop</button>
       </div>
     </section>
 
@@ -149,7 +150,7 @@
     <section id="scr-tema" class="screen" aria-label="Tampilan dan pengaturan">
       <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
       <div class="field"><span class="lbl">Mode tampilan</span><div id="t-mode" class="chips"></div></div>
-      <div class="field"><span class="lbl">Pilihan gradasi warna</span><div id="t-preset" class="presets"></div></div>
+      <div class="field"><span class="lbl">Pilihan warna aplikasi</span><div id="t-preset" class="presets"></div></div>
       <div class="card-box">
         <b>Tulisan layar sambut</b>
         <p class="muted">Ubah sesuai keinginanmu. Tampil setiap kali aplikasi dibuka.</p>

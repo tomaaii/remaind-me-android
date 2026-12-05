@@ -17,16 +17,16 @@
   const ULANG = ['Tidak', 'Harian', 'Mingguan', 'Bulanan'];
   const REMIND = ['H-1 hari', '1 jam', '30 menit', '10 menit', 'Tepat waktu'];
   const PRESET = [
-    { n: 'Samudra', a: '#0F766E', b: '#2563EB', c: '#7C3AED', d: '#5EEAD4' },
-    { n: 'Senja',   a: '#C2410C', b: '#BE185D', c: '#6D28D9', d: '#FDBA74' },
-    { n: 'Hutan',   a: '#166534', b: '#0F766E', c: '#1D4ED8', d: '#86EFAC' },
-    { n: 'Malam',   a: '#1E3A8A', b: '#4338CA', c: '#9D174D', d: '#A5B4FC' },
-    { n: 'Fajar',   a: '#B45309', b: '#BE123C', c: '#7E22CE', d: '#FCD34D' }
+    { n: 'Pop',     a: '#FF7A59', b: '#FFD23F', c: '#B9A7FF' },
+    { n: 'Laut',    a: '#4C8DFF', b: '#FDE047', c: '#7FD6FF' },
+    { n: 'Hutan',   a: '#2FB67C', b: '#FFD23F', c: '#9BE8A5' },
+    { n: 'Magenta', a: '#EC5AA6', b: '#FFD23F', c: '#B9A7FF' },
+    { n: 'Jingga',  a: '#FB8C2E', b: '#FDE047', c: '#7DD3FC' }
   ];
-  const ORDER = ['hari', 'form', 'kal', 'set', 'tg', 'tema'];
-  const GRUP_SET = ['set', 'tg', 'tema'];
+  const ORDER = ['hari', 'form', 'kal', 'set', 'alarm', 'warna', 'tema'];
+  const GRUP_SET = ['set', 'alarm', 'warna', 'tema'];
   const POS_NAV = { hari: '16.667%', form: '50%', kal: '83.333%' };
-  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', form: 'Pengingat baru', tg: 'Notifikasi', tema: 'Tampilan' };
+  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', form: 'Pengingat baru', alarm: 'Alarm', warna: 'Warna alarm', tema: 'Tampilan' };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -67,13 +67,14 @@
   // ============================================
   const S = {
     tugas: load('rm_tugas', []),
-    set: Object.assign({ theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', preset: 0, wTitle: CONFIG.APP_NAME, wMsg: 'Jangan lewatkan hal penting. Kami kabari lewat Telegram.' }, load('rm_set', {})),
+    set: Object.assign({ theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', preset: 0, wTitle: CONFIG.APP_NAME, wMsg: 'Jangan lewatkan hal penting. Alarm HP siap mengingatkan.' }, load('rm_set', {})),
     setDirty: !!load('rm_setdirty', false),
-    tg: load('rm_tg', { token: false, bot: '', chat: false }),
-    screen: 'hari', from: 'hari', tab: 'hari', fk: 'Semua', editId: null, cal: null,
+    screen: 'hari', from: 'hari', tab: 'hari', sd: '', sdCenter: true, fk: 'Semua', editId: null, cal: null,
     F: null, installEvt: null
   };
   S.set.preset = Number(S.set.preset) || 0;
+  if (S.set.wMsg === 'Jangan lewatkan hal penting. Kami kabari lewat Telegram.') S.set.wMsg = 'Jangan lewatkan hal penting. Alarm HP siap mengingatkan.';
+  S.sd = new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
 
   // ============================================
   // TEMA (mode terang/gelap + gradasi)
@@ -81,16 +82,9 @@
   function temaVars() {
     const p = PRESET[S.set.preset] || PRESET[0];
     const dark = S.set.theme === 'dark';
-    const grad = `linear-gradient(135deg,${p.a},${p.b} 55%,${p.c})`;
-    const v = { '--g1': p.a, '--g2': p.b, '--g3': p.c, '--grad': grad };
-    if (dark) Object.assign(v, {
-      '--bgGrad': `linear-gradient(160deg,${p.a}55,transparent 55%,${p.c}55),#0E1526`, '--card': '#172033', '--ink': '#EAF0F6', '--sub': '#A9B7C6',
-      '--line': '#26324A', '--bd': '#3A4963', '--mute': '#7E8DA6', '--done': '#8493A8', '--acc': p.d, '--pill': p.a + '66', '--chat': '#121C30', '--reply': p.a + '77', '--danger': '#F87171'
-    });
-    else Object.assign(v, {
-      '--bgGrad': `linear-gradient(160deg,${p.a}1F,transparent 55%,${p.c}26),#F5F3EE`, '--card': '#fff', '--ink': '#14262B', '--sub': '#4A5B5F',
-      '--line': '#E4E0D6', '--bd': '#BFC9C5', '--mute': '#8A9A96', '--done': '#6B7A7D', '--acc': p.a, '--pill': p.a + '1F', '--chat': '#E3ECEE', '--reply': p.a + '2E', '--danger': '#B42318'
-    });
+    const v = { '--a': p.a, '--b': p.b, '--c': p.c };
+    if (dark) Object.assign(v, { '--bg': '#16141C', '--card': '#232029', '--ink': '#F6F1E3', '--sub': '#CFC9B8', '--bd': '#F6F1E3', '--sh': '#000', '--mute': '#8F8A7A', '--done': '#A39E8D', '--danger': '#FF8A80', '--ok': '#4ADE80' });
+    else Object.assign(v, { '--bg': '#FFF6D6', '--card': '#fff', '--ink': '#111', '--sub': '#4A4636', '--bd': '#111', '--sh': '#111', '--mute': '#7A745E', '--done': '#6B6650', '--danger': '#C62828', '--ok': '#1E9E5A' });
     return { v, p, dark };
   }
   function applyTheme() {
@@ -149,9 +143,8 @@
     try {
       const r = await Api.get('getAll');
       if (!antrian().length) { S.tugas = r.data.tugas || []; save('rm_tugas', S.tugas); }
-      S.tg = r.data.tg || S.tg; save('rm_tg', S.tg);
       adoptSet(r.data.pengaturan);
-      renderList(); renderTg(); renderTema();
+      renderList(); renderTema();
       setSync('ok');
     } catch (e) {
       if (e.code === 'AUTH') { authGagal = true; setSync('err', e.message); toast('Kunci API salah. Periksa Sambungan server di Pengaturan (garis tiga).', true); }
@@ -180,10 +173,10 @@
   // DAFTAR (hari ini / mendatang / semua)
   // ============================================
   function itemsHari() {
-    const h = hariIni(); const out = [];
+    const h = hariIni(), d = S.sd || h; const out = [];
     S.tugas.forEach((t) => {
-      if (terjadiPada(t, h)) out.push({ t, key: h, late: false });
-      else if (t.ulang === 'Tidak' && t.tanggal < h && t.doneKey !== t.tanggal) out.push({ t, key: t.tanggal, late: true });
+      if (terjadiPada(t, d)) out.push({ t, key: d, late: false });
+      else if (d === h && t.ulang === 'Tidak' && t.tanggal < h && t.doneKey !== t.tanggal) out.push({ t, key: t.tanggal, late: true });
     });
     return out.sort((a, b) => (b.late - a.late) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0) || (a.t.jam < b.t.jam ? -1 : 1));
   }
@@ -200,33 +193,52 @@
 
   function kartuHtml(it, tab, idx = 0) {
     const { t, key, late } = it; const done = t.doneKey === key;
-    const meta = esc(t.kategori) + ' · ' + (t.ulang === 'Tidak' ? 'Sekali' : esc(t.ulang)) + (tab !== 'hari' ? ' · ' + esc(labelTgl(key)) : '');
-    const rem = t.remind.length ? t.remind.join(', ') : 'tanpa pengingat';
+    const rem = t.remind.length ? t.remind.join(', ') : 'tepat waktu';
+    const meta = (t.ulang === 'Tidak' ? 'Sekali' : esc(t.ulang)) + (tab !== 'hari' ? ' · ' + esc(labelTgl(key)) : '');
     const tags = [
       late ? `<span class="tag warn">Terlambat · ${esc(labelTgl(key))}</span>` : '',
-      t.zoom ? '<span class="tag">Link Zoom tersimpan</span>' : '',
-      NATIVE && S.alarm[t.id] !== undefined ? '<span class="tag">Alarm HP</span>' : '',
+      t.zoom ? '<span class="tag">Link Zoom</span>' : '',
+      NATIVE && S.suara[t.id] === false ? '<span class="tag">Tanpa suara</span>' : '',
       t.butuhFoto ? `<span class="tag">${t.fotoUrl ? 'Foto tersimpan' : 'Perlu foto'}</span>` : ''
     ].join('');
-    return `<div class="card${late ? ' late' : ''}" data-card="${esc(t.id)}" style="--i:${Math.min(idx, 8)}">
-      <button type="button" class="chk" data-act="toggle" data-id="${esc(t.id)}" data-key="${key}" aria-pressed="${done}" aria-label="${done ? 'Batalkan selesai' : 'Tandai selesai'}: ${esc(t.judul)}"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+    return `<div class="card k-${esc(String(t.kategori).toLowerCase())}${done ? ' done' : ''}${late ? ' late' : ''}" data-card="${esc(t.id)}" style="--i:${Math.min(idx, 8)}">
       <button type="button" class="card-body" data-act="edit" data-id="${esc(t.id)}" aria-label="Ubah: ${esc(t.judul)}">
-        <span class="card-top"><span class="card-title${done ? ' is-done' : ''}">${esc(t.judul)}</span><span class="card-time">${esc(t.jam)}</span></span>
-        <span class="card-meta">${meta}</span>
-        <span class="card-meta">Ingatkan: ${esc(rem)}</span>
+        <span class="card-top"><span class="tm">${esc(t.jam)}</span><span class="kt">${esc(t.kategori)}</span></span>
+        <span class="card-title">${esc(t.judul)}</span>
+        <span class="card-meta">${meta} · Pop-up: ${esc(rem)}</span>
         ${tags ? `<span class="tags">${tags}</span>` : ''}
-      </button></div>`;
+      </button>
+      <button type="button" class="chk" data-act="toggle" data-id="${esc(t.id)}" data-key="${key}" aria-pressed="${done}" aria-label="${done ? 'Batalkan selesai' : 'Tandai selesai'}: ${esc(t.judul)}"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>`;
   }
 
   function chipsHtml(daftar, aktif, act) {
     return daftar.map((l) => `<button type="button" class="chip" data-act="${act}" data-v="${esc(l)}" aria-pressed="${Array.isArray(aktif) ? aktif.includes(l) : aktif === l}">${esc(l)}</button>`).join('');
   }
 
+  const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  function renderStrip() {
+    const el = $('#strip'); if (!el) return;
+    el.hidden = S.tab !== 'hari'; if (el.hidden) return;
+    const h = hariIni(), awal = addDays(h, -3), prev = el.scrollLeft; let html = '';
+    for (let i = 0; i < 28; i++) {
+      const d = addDays(awal, i), has = S.tugas.some((t) => terjadiPada(t, d));
+      html += `<button type="button" class="sd${d === S.sd ? ' sel' : ''}${d === h ? ' now' : ''}" data-act="sd" data-v="${d}" aria-pressed="${d === S.sd}" aria-label="${esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }))}"><small>${NAMA_HARI[hariMinggu(d)]}</small><b>${+d.slice(8)}</b><i class="${has ? 'on' : ''}"></i></button>`;
+    }
+    el.innerHTML = html;
+    const sel = $('.sd.sel', el);
+    if (S.sdCenter && sel) { el.scrollLeft = sel.offsetLeft - (el.clientWidth - sel.offsetWidth) / 2; S.sdCenter = false; } else el.scrollLeft = prev;
+  }
+
   function renderList() {
-    // progres hari ini (semua kategori)
-    const hh = itemsHari(); const sel = hh.filter((i) => i.t.doneKey === i.key).length;
-    $('#heroTxt').textContent = `${sel} dari ${hh.length} selesai`;
-    $('#heroBar').style.width = (hh.length ? Math.round(sel * 100 / hh.length) : 0) + '%';
+    const h = hariIni(); if (!S.sd) S.sd = h;
+    // ringkasan hari terpilih
+    const hh = itemsHari(); const sel = hh.filter((i) => i.t.doneKey === i.key).length; const sisa = hh.length - sel;
+    $('#hero').hidden = S.tab !== 'hari';
+    $('#heroDate').textContent = (S.sd === h ? 'Hari ini · ' : '') + fmt(S.sd, { weekday: 'long', day: 'numeric', month: 'long' });
+    $('#heroTxt').textContent = !hh.length ? 'Belum ada tugas' : sisa === 0 ? 'Semua selesai' : sisa + ' tugas tersisa';
+    $('#heroNum').textContent = sel + '/' + hh.length;
+    $('#heroRing').style.setProperty('--pct', (hh.length ? Math.round(sel * 100 / hh.length) : 0) + '%');
+    renderStrip();
     // tab
     $$('.seg button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === S.tab)));
     $('#filterKat').innerHTML = chipsHtml(['Semua', ...KAT], S.fk, 'fk');
@@ -235,7 +247,7 @@
     if (S.fk !== 'Semua') items = items.filter((i) => i.t.kategori === S.fk);
     if (!items.length) {
       const msg = {
-        hari: ['Tidak ada tugas hari ini', 'Tekan Tambah untuk membuat pengingat baru.'],
+        hari: [S.sd === h ? 'Tidak ada tugas hari ini' : 'Tidak ada tugas di tanggal ini', 'Tekan Tambah untuk membuat pengingat baru.'],
         mendatang: ['Belum ada jadwal mendatang', 'Pengingat yang dijadwalkan nanti akan muncul di sini.'],
         semua: ['Belum ada pengingat', 'Mulai dengan menekan Tambah di menu bawah.']
       }[S.tab];
@@ -244,7 +256,7 @@
       $('#list').innerHTML = items.map((i, n) => kartuHtml(i, S.tab, n)).join('');
     }
     $('#banner').hidden = Api.enabled();
-    if (!Api.enabled()) $('#banner').innerHTML = '<b>Mode lokal.</b> Data hanya tersimpan di HP ini dan Telegram belum aktif. Buka menu garis tiga (kanan atas) → <b>Tampilan dan sambungan</b>, lalu isi <b>Sambungan server</b> untuk sinkron dan notifikasi.';
+    if (!Api.enabled()) $('#banner').innerHTML = '<b>Mode lokal.</b> Data hanya di HP ini; alarm tetap berjalan. Sinkron antar perangkat: menu ☰ → Tampilan dan sambungan.';
     renderKal();
     jadwalAlarm();
   }
@@ -303,7 +315,7 @@
     let tgl = hariIni(); let jam = jamSekarang();
     let h = parseInt(jam.slice(0, 2), 10) + 1;
     if (h > 23) { tgl = addDays(tgl, 1); h = 7; }
-    return { id: null, judul: '', kategori: 'Kerja', tanggal: tgl, jam: String(h).padStart(2, '0') + ':00', remind: ['10 menit', 'Tepat waktu'], ulang: 'Tidak', zoom: '', butuhFoto: false, alarm: 'Mati' };
+    return { id: null, judul: '', kategori: 'Kerja', tanggal: tgl, jam: String(h).padStart(2, '0') + ':00', remind: ['10 menit', 'Tepat waktu'], ulang: 'Tidak', zoom: '', butuhFoto: false, suara: true };
   }
 
   function isiForm() {
@@ -312,7 +324,7 @@
     $('#f-zoom').value = F.zoom; $('#f-foto').checked = !!F.butuhFoto;
     $('#f-kat').innerHTML = chipsHtml(KAT, F.kategori, 'fkat');
     $('#f-remind').innerHTML = chipsHtml(REMIND, F.remind, 'fremind');
-    $('#f-alarm').innerHTML = chipsHtml(ALARM_LBL, F.alarm || 'Mati', 'falarm');
+    $('#f-suara').checked = F.suara !== false;
     $('#f-ulang').innerHTML = chipsHtml(ULANG, F.ulang, 'fulang');
     $('#btnHapus').hidden = !F.id; $('#btnHapus').textContent = 'Hapus pengingat';
     $('#formErr').hidden = true;
@@ -323,8 +335,9 @@
     const t = id ? cari(id) : null;
     if (S.screen !== 'form') S.from = S.screen;
     S.editId = t ? t.id : null;
-    S.F = t ? { id: t.id, judul: t.judul, kategori: t.kategori, tanggal: t.tanggal, jam: t.jam, remind: t.remind.slice(), ulang: t.ulang, zoom: t.zoom, butuhFoto: t.butuhFoto, alarm: labelAlarm(t.id) } : defaultForm();
+    S.F = t ? { id: t.id, judul: t.judul, kategori: t.kategori, tanggal: t.tanggal, jam: t.jam, remind: t.remind.slice(), ulang: t.ulang, zoom: t.zoom, butuhFoto: t.butuhFoto, suara: S.suara[t.id] !== false } : defaultForm();
     if (!t && tgl) { S.F.tanggal = tgl; if (tgl !== hariIni()) S.F.jam = '09:00'; }
+    else if (!t && S.screen === 'hari' && S.sd > hariIni()) { S.F.tanggal = S.sd; S.F.jam = '09:00'; }
     isiForm();
     const fl = $('#fotoLink'); if (fl) { fl.hidden = !(t && t.fotoUrl); if (t && t.fotoUrl) fl.href = t.fotoUrl; }
     go('form');
@@ -347,7 +360,7 @@
     };
     if (lama) Object.assign(lama, t); else S.tugas.push(t);
     save('rm_tugas', S.tugas);
-    if (NATIVE) { const m = ALARM_OPT[F.alarm || 'Mati']; if (m === null || m === undefined) delete S.alarm[t.id]; else S.alarm[t.id] = m; save('rm_alarm', S.alarm); }
+    if (NATIVE) { S.suara[t.id] = $('#f-suara').checked; save('rm_suara', S.suara); }
     antri({ op: 'upsert', task: t });
     S.tab = terjadiPada(t, hariIni()) ? 'hari' : 'mendatang';
     renderList();
@@ -365,48 +378,9 @@
     clearTimeout(hapusT); delete b.dataset.sure;
     const id = S.F.id; if (!id) return;
     S.tugas = S.tugas.filter((t) => t.id !== id); save('rm_tugas', S.tugas);
-    if (S.alarm[id] !== undefined) { delete S.alarm[id]; save('rm_alarm', S.alarm); }
+    if (S.suara[id] !== undefined) { delete S.suara[id]; save('rm_suara', S.suara); }
     antri({ op: 'delete', id });
     renderList(); go(S.from === 'kal' ? 'kal' : 'hari'); toast('Pengingat dihapus.');
-  }
-
-  // ============================================
-  // TELEGRAM
-  // ============================================
-  function renderTg() {
-    const { token, bot, chat } = S.tg;
-    const dot = $('#tgDot'); dot.className = 'dot' + (token && chat ? ' on' : token ? ' half' : '');
-    $('#tgState').textContent = token && chat ? 'Terhubung' + (bot ? ' ke @' + bot : '') : token ? 'Token tersimpan, belum ada chat' : 'Belum terhubung';
-    $('#waDot').className = 'dot' + (S.tg.wa ? ' on' : '');
-    $('#waState').textContent = S.tg.wa ? 'WhatsApp terhubung ' + (S.tg.waTel || '') : 'WhatsApp belum terhubung';
-    $('#tgHint').textContent = token && chat
-      ? 'Pengingat dikirim ke Telegram kamu. Tombol Selesai dan Tunda di pesan akan memperbarui aplikasi.'
-      : token ? 'Buka bot' + (bot ? ' @' + bot : '') + ' di Telegram, kirim /start, lalu tekan Cek koneksi.'
-        : 'Hubungkan bot Telegram agar pengingat masuk ke HP walau aplikasi ditutup.';
-  }
-
-  async function aksiTg(nama, btn) {
-    if (!Api.enabled()) { toast('Isi Sambungan server di Pengaturan dulu.', true); return; }
-    const body = {};
-    if (nama === 'tgToken') {
-      const tk = $('#tg-token').value.trim();
-      if (!tk) { toast('Tempel token bot dulu.', true); $('#tg-token').focus(); return; }
-      body.token = tk;
-    }
-    if (nama === 'waSimpan') {
-      const n = $('#wa-tel').value.trim(), k = $('#wa-key').value.trim();
-      if (!n || !k) { toast('Isi nomor dan kunci API dulu.', true); return; }
-      body.nomor = n; body.kunciWa = k;
-    }
-    btn.disabled = true;
-    try {
-      const r = await Api.post(nama, body);
-      if (r.data && r.data.tg) { S.tg = r.data.tg; save('rm_tg', S.tg); renderTg(); }
-      if (nama === 'tgToken') $('#tg-token').value = '';
-      if (nama === 'waSimpan' && r.success !== false) { $('#wa-tel').value = ''; $('#wa-key').value = ''; }
-      toast(r.message || 'Berhasil.');
-    } catch (e) { toast(e.message, true); }
-    finally { btn.disabled = false; }
   }
 
   // ============================================
@@ -416,7 +390,7 @@
     const dark = S.set.theme === 'dark';
     $('#t-mode').innerHTML = `<button type="button" class="chip" data-act="mode" data-v="light" aria-pressed="${!dark}">Terang</button><button type="button" class="chip" data-act="mode" data-v="dark" aria-pressed="${dark}">Gelap</button>`;
     $('#t-preset').innerHTML = PRESET.map((p, i) =>
-      `<button type="button" class="preset" data-act="preset" data-v="${i}" aria-pressed="${S.set.preset === i}"><span style="background:linear-gradient(135deg,${p.a},${p.b} 55%,${p.c})"></span>${p.n}${S.set.preset === i ? ' · Dipakai' : ''}</button>`).join('');
+      `<button type="button" class="preset" data-act="preset" data-v="${i}" aria-pressed="${S.set.preset === i}"><span><i style="background:${p.a}"></i><i style="background:${p.b}"></i><i style="background:${p.c}"></i></span>${p.n}${S.set.preset === i ? ' · Dipakai' : ''}</button>`).join('');
     if (!$('#c-url').value) $('#c-url').value = (load('rm_conn', {}).url) || '';
     if (document.activeElement !== $('#w-title')) $('#w-title').value = S.set.wTitle;
     if (document.activeElement !== $('#w-msg')) $('#w-msg').value = S.set.wMsg;
@@ -468,27 +442,30 @@
 
   // ============================================
   // ALARM HP (aplikasi Android): jadwal dikirim ke plugin native
-  // Alarm berbunyi di volume ALARM, tampil di layar kunci, tahan restart.
-  // Pengaturan alarm per acara disimpan lokal di HP ini (tidak ke server).
+  // Berbunyi di volume ALARM, tampil di layar kunci, tahan restart.
+  // Setiap pengingat selalu memunculkan pop-up layar penuh; suara bisa dimatikan per acara.
   // ============================================
   const NATIVE = !!(window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform());
   const Alarm = NATIVE ? Capacitor.registerPlugin('RemaindAlarm') : null;
-  const ALARM_OPT = { 'Mati': null, 'Tepat waktu': 0, '10 menit': 10, '30 menit': 30, '1 jam': 60 };
-  const ALARM_LBL = Object.keys(ALARM_OPT);
-  S.alarm = load('rm_alarm', {});
-  const labelAlarm = (id) => { const m = S.alarm[id]; const k = ALARM_LBL.find((l) => ALARM_OPT[l] === m && m !== undefined); return m === undefined || m === null ? 'Mati' : (k || 'Mati'); };
+  const OFFS = { 'H-1 hari': 1440, '1 jam': 60, '30 menit': 30, '10 menit': 10, 'Tepat waktu': 0 };
+  const lblM = (m) => (m >= 1440 ? Math.round(m / 1440) + ' hari' : m >= 60 ? (m / 60) + ' jam' : m + ' menit');
+  S.suara = load('rm_suara', {});
 
   function hitungAlarm() {
     const out = [], now = Date.now(), hari = hariIni();
     S.tugas.forEach((t) => {
-      const m = S.alarm[t.id]; if (m === undefined || m === null) return;
-      for (let i = 0; i <= 30; i++) {
+      const ms = new Set([0]);
+      (t.remind || []).forEach((r) => { if (OFFS[r] !== undefined) ms.add(OFFS[r]); });
+      const suara = S.suara[t.id] !== false;
+      for (let i = 0; i <= 14; i++) {
         const d = addDays(hari, i); if (!terjadiPada(t, d) || t.doneKey === d) continue;
-        const at = Date.parse(d + 'T' + t.jam + ':00+07:00') - m * 60000;
-        if (at > now + 3000) out.push({ id: t.id + '|' + d, at, judul: t.judul, isi: t.jam + ' · ' + t.kategori + (m ? ' (' + m + ' menit lagi)' : '') });
+        ms.forEach((m) => {
+          const at = Date.parse(d + 'T' + t.jam + ':00+07:00') - m * 60000;
+          if (at > now + 3000) out.push({ id: t.id + '|' + d + '|' + m, at, suara, judul: t.judul, isi: t.jam + ' · ' + t.kategori + (m ? ' (' + lblM(m) + ' lagi)' : '') });
+        });
       }
     });
-    return out.sort((a, b) => a.at - b.at).slice(0, 150);
+    return out.sort((a, b) => a.at - b.at).slice(0, 200);
   }
   const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital']];
   S.nada = load('rm_nada', 'bawaan');
@@ -508,7 +485,7 @@
       const items = hitungAlarm();
       Alarm.sinkron({ items }).then((r) => {
         if (r && r.jumlah < items.length) toast('Sebagian alarm gagal dijadwalkan. Cek izin aplikasi.', true);
-        if (S.screen === 'tg') renderAlarmStatus();
+        if (S.screen === 'alarm') renderAlarmStatus();
       }).catch((e) => { toast('Alarm gagal dijadwalkan: ' + ((e && e.message) || 'izin ditolak'), true); });
     }, 600);
   }
@@ -525,18 +502,64 @@
         [s.layarPenuh, 'Layar penuh di layar kunci diizinkan', 'Layar penuh belum diizinkan'],
         [s.baterai, 'Bebas dari hemat baterai', 'Masih dibatasi hemat baterai'],
         [s.jumlah > 0, s.jumlah + ' alarm terjadwal, berikutnya ' + (s.berikut ? new Date(s.berikut).toLocaleString('id-ID', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'),
-          'Belum ada alarm terjadwal. Pilih Alarm di HP ini pada form acara.']
+          'Belum ada alarm terjadwal. Buat pengingat dulu.']
       ].map((x) => `<li class="${x[0] ? 'ok' : ''}">${x[0] ? x[1] : x[2]}</li>`).join('');
     } catch (e) { /* abaikan */ }
   }
   async function aksiAlarm(nama, el) {
     if (!NATIVE) return;
     try {
-      if (nama === 'alarmUji') { await Alarm.mintaIzin(); await Alarm.uji(); toast('Alarm berbunyi 5 detik lagi. Kunci layar untuk uji.'); }
-      else if (nama === 'alarmIzin') await Alarm.mintaIzin();
+      if (nama === 'alarmUji' || nama === 'alarmUjiSenyap') {
+        await Alarm.mintaIzin(); await Alarm.setTema(S.at); await Alarm.uji({ suara: nama === 'alarmUji' });
+        toast('Berbunyi 5 detik lagi. Kunci layar untuk uji.');
+      } else if (nama === 'alarmIzin') await Alarm.mintaIzin();
       else await Alarm.bukaPengaturan({ jenis: el.dataset.v });
     } catch (e) { toast(e.message || 'Gagal.', true); }
     setTimeout(renderAlarmStatus, 1500);
+  }
+
+  // ---------- warna layar penuh & pop-up alarm ----------
+  const AT_DEF = { bgA: '#FFF6D6', bgB: '#FFD23F', teks: '#111111', tb1: '#FF7A59', tb2: '#7FD6FF', gaya: 'solid' };
+  const AT_PRESET = [
+    ['Bold Pop', AT_DEF],
+    ['Aurora', { bgA: '#241A5E', bgB: '#0A6A86', teks: '#FFFFFF', tb1: '#A78BFA', tb2: '#2DD4BF', gaya: 'gradasi' }],
+    ['Noir', { bgA: '#0B0F0E', bgB: '#0F2F26', teks: '#F1F5F3', tb1: '#34D399', tb2: '#3A4642', gaya: 'gradasi' }],
+    ['Samudra', { bgA: '#0B2E3A', bgB: '#0B2E3A', teks: '#FFFFFF', tb1: '#FF5A5F', tb2: '#1F5666', gaya: 'solid' }],
+    ['Senja', { bgA: '#7C2D12', bgB: '#BE185D', teks: '#FFFFFF', tb1: '#FDBA74', tb2: '#4C1D95', gaya: 'gradasi' }],
+    ['Putih', { bgA: '#FFFFFF', bgB: '#E5E7EB', teks: '#111111', tb1: '#16A34A', tb2: '#D1D5DB', gaya: 'solid' }]
+  ];
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  S.at = Object.assign({}, AT_DEF, load('rm_atema', {}));
+  Object.keys(AT_DEF).forEach((k) => { if (k !== 'gaya' && !HEX.test(S.at[k])) S.at[k] = AT_DEF[k]; });
+  if (S.at.gaya !== 'gradasi') S.at.gaya = 'solid';
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const rasio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const teksDi = (hex) => (lum(hex) > 0.4 ? '#111111' : '#FFFFFF');
+
+  function pratinjauAt() {
+    const a = S.at, bg = a.gaya === 'gradasi' ? `linear-gradient(160deg,${a.bgA},${a.bgB})` : a.bgA;
+    const prev = $('#atPrev'); if (!prev) return;
+    prev.style.background = bg; prev.style.color = a.teks; prev.style.borderColor = a.teks;
+    [['#atB1', a.tb1], ['#atB2', a.tb2]].forEach(([q, c]) => { const e = $(q); e.style.background = c; e.style.color = teksDi(c); e.style.borderColor = a.teks; });
+    const n = $('#atNotif'); n.style.background = a.bgA; n.style.color = a.teks; n.style.borderColor = a.tb1;
+    $('#atWarn').hidden = rasio(a.teks, a.bgA) >= 4.5;
+  }
+  function renderWarna() {
+    const a = S.at;
+    $$('[data-at]').forEach((i) => { if (i.value !== a[i.dataset.at]) i.value = a[i.dataset.at]; });
+    $('#clrB').hidden = a.gaya !== 'gradasi';
+    $('#atGaya').innerHTML = [['solid', 'Satu warna'], ['gradasi', 'Gradasi']].map(([k, l]) => `<button type="button" class="chip" data-act="atGaya" data-v="${k}" aria-pressed="${a.gaya === k}">${l}</button>`).join('');
+    $('#atPreset').innerHTML = AT_PRESET.map(([n, v], i) => `<button type="button" class="chip" data-act="atPreset" data-v="${i}" aria-pressed="false">${n}</button>`).join('');
+    pratinjauAt();
+  }
+  let atT = null;
+  function simpanAt() {
+    save('rm_atema', S.at); pratinjauAt();
+    clearTimeout(atT);
+    atT = setTimeout(() => { if (NATIVE) Alarm.setTema(S.at).catch(() => { /* abaikan */ }); }, 250);
   }
 
   // ============================================
@@ -620,16 +643,22 @@
     const nav = $('.nav'); nav.dataset.v = v; if (POS_NAV[v]) nav.style.setProperty('--p', POS_NAV[v]);
     judulHeader();
     if (v === 'kal') renderKal();
-    if (v === 'tg') { renderTg(); renderAlarmStatus(); }
+    if (v === 'alarm') renderAlarmStatus();
+    if (v === 'warna') renderWarna();
     if (v === 'tema') { renderTema(); renderInstall(); }
+  }
+  function sapa() {
+    const j = parseInt(jamSekarang().slice(0, 2), 10);
+    return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam';
   }
   function judulHeader() {
     const judul = S.screen === 'form' ? (S.editId ? 'Ubah pengingat' : 'Pengingat baru') : TITLES[S.screen];
-    const sub = S.screen === 'hari' ? fmt(hariIni(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    const sub = S.screen === 'hari' ? sapa()
       : S.screen === 'kal' ? 'Titik kecil = ada acara'
         : S.screen === 'set' ? 'Atur aplikasi'
-        : S.screen === 'form' ? 'Atur waktu dan pengingat bertahap'
-          : S.screen === 'tg' ? 'Notifikasi ke HP' : 'Mode dan warna gradasi';
+          : S.screen === 'form' ? 'Waktu dan pop-up'
+            : S.screen === 'alarm' ? 'Nada, izin, dan uji'
+              : S.screen === 'warna' ? 'Layar penuh dan pop-up' : 'Mode dan warna aplikasi';
     const t = $('#title'), st = $('#subtitle');
     if (t.textContent !== judul || st.textContent !== sub) {
       [t, st].forEach((e) => { e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); });   // animasi judul saat pindah menu
@@ -676,10 +705,13 @@
       case 'install': pasang(); break;
       case 'conn': simpanConn(); break;
       case 'menu': go(GRUP_SET.includes(S.screen) ? (S.balik || 'hari') : 'set'); break;
-      case 'alarmUji': case 'alarmIzin': case 'alarmPeng': aksiAlarm(a, el); break;
+      case 'alarmUji': case 'alarmUjiSenyap': case 'alarmIzin': case 'alarmPeng': aksiAlarm(a, el); break;
+      case 'sd': S.sd = v; renderList(); break;
+      case 'atPreset': S.at = Object.assign({}, AT_PRESET[Number(v)][1]); renderWarna(); simpanAt(); break;
+      case 'atGaya': S.at.gaya = v; renderWarna(); simpanAt(); break;
+      case 'atReset': S.at = Object.assign({}, AT_DEF); renderWarna(); simpanAt(); toast('Dikembalikan ke Bold Pop.'); break;
       case 'nada': pilihNada(v); break;
       case 'nadaStop': if (NATIVE) Alarm.hentikanContoh().catch(() => { /* abaikan */ }); break;
-      case 'falarm': S.F.alarm = v; $('#f-alarm').innerHTML = chipsHtml(ALARM_LBL, v, 'falarm'); break;
       case 'day': pilihHari(v); break;
       case 'calPrev': geserBulan(-1); break;
       case 'calNext': geserBulan(1); break;
@@ -687,12 +719,11 @@
       case 'kalAdd': bukaForm(null, S.cal.sel); break;
       case 'fotoPilih': $('#mfFile').click(); break;
       case 'fotoLewati': tutupFoto(); break;
-      case 'tgToken': case 'tgHubungkan': case 'tgTes': case 'tgPutus': case 'waSimpan': case 'waTes': case 'waPutus': aksiTg(a, el); break;
-      case 'tgDemo': { const r = $('#tgReply'); r.hidden = true; void r.offsetWidth; r.textContent = el.dataset.v; r.hidden = false; break; }
     }
   });
 
   $('#formTugas').addEventListener('submit', simpanForm);
+  $('#scr-warna').addEventListener('input', (e) => { const k = e.target && e.target.dataset && e.target.dataset.at; if (k && HEX.test(e.target.value)) { S.at[k] = e.target.value; simpanAt(); } });
   $('#mfFile').addEventListener('change', (e) => kirimFoto(e.target.files[0]));
   $('#w-title').addEventListener('input', (e) => { S.set.wTitle = e.target.value; simpanSet(); });
   $('#w-msg').addEventListener('input', (e) => { S.set.wMsg = e.target.value; simpanSet(); });
@@ -703,7 +734,7 @@
   window.addEventListener('appinstalled', () => { S.installEvt = null; renderInstall(); toast('Aplikasi terpasang.'); });
   window.addEventListener('online', () => { flush(); refresh(); });
   window.addEventListener('offline', () => setSync('off'));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { renderList(); judulHeader(); refresh(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { S.sd = hariIni(); S.sdCenter = true; renderList(); judulHeader(); refresh(); } });
   setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 60000);
 
   // ============================================
@@ -715,7 +746,8 @@
     setKal(hariIni());
     judulHeader();
     S.F = defaultForm();
-    renderList(); renderTg(); renderTema(); renderInstall();
+    renderList(); renderTema(); renderInstall();
+    if (NATIVE) Alarm.setTema(S.at).catch(() => { /* abaikan */ });
     tampilSambut();
     setSync(Api.enabled() ? 'sync' : 'local', Api.enabled() ? '' : 'Isi Sambungan server di Pengaturan');
     refresh();

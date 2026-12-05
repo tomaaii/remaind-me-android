@@ -1,6 +1,6 @@
 # Panduan: Remaind ME versi Android (alarm asli)
 
-Versi ini sama dengan aplikasi web Anda, tetapi dibungkus menjadi aplikasi Android (APK) supaya bisa memasang **alarm asli**: berbunyi di **volume alarm**, tampil di layar kunci, dan tetap jalan walau aplikasi ditutup atau HP restart. Telegram tetap bisa dipakai bersamaan.
+Versi ini sama dengan aplikasi web Anda, tetapi dibungkus menjadi aplikasi Android (APK) supaya bisa memasang **alarm asli**: berbunyi di **volume alarm**, tampil di layar kunci, dan tetap jalan walau aplikasi ditutup atau HP restart.
 
 APK dibangun otomatis oleh GitHub (gratis). Anda tidak perlu Android Studio.
 
@@ -59,17 +59,25 @@ Pengaturan → Aplikasi → Kelola aplikasi → **Remaind ME**:
 
 Lalu di layar aplikasi terbaru, tekan lama kartu Remaind ME dan pilih **Kunci** (ikon gembok). Atur volume alarm di Pengaturan → Suara dan getaran → Volume → Alarm.
 
-## Cara memakai alarm
-Buat atau ubah acara → bagian **Alarm di HP ini** → pilih **Tepat waktu**, **10 menit**, **30 menit**, atau **1 jam** (sebelum mulai). Kartu acara akan menampilkan label **Alarm HP**. Pilihan ini tersimpan di HP ini saja, tidak di server.
+## Cara memakai alarm (versi 1.3)
+Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, ditambah pop-up sebelum mulai sesuai pilihan **Pop-up pengingat sebelum mulai** (H-1 hari, 1 jam, 30 menit, 10 menit, Tepat waktu).
 
-- Acara berulang (harian/mingguan/bulanan) dijadwalkan 30 hari ke depan dan diperbarui setiap aplikasi dibuka. **Buka aplikasi minimal sebulan sekali.**
-- Acara yang dicentang selesai tidak berbunyi. Jika Anda menyelesaikannya lewat tombol Telegram, jadwal alarm baru diperbarui saat aplikasi dibuka.
-- Suara memakai nada alarm bawaan HP. Alarm bunyi sampai dimatikan atau maksimal 3 menit. **Tunda** menyalakan ulang 10 menit kemudian.
+- **Suara alarm** (saklar di form): hidup = berbunyi di volume alarm HP. Mati = pop-up layar penuh tetap muncul tanpa suara.
+- Pop-up tidak hilang sendiri. Setelah suara berhenti (3 menit), pengingat tetap tampil sebagai notifikasi di bilah atas sampai Anda menekan **Matikan/Selesai** atau **Tunda 10 menit**.
+- Acara berulang dijadwalkan 14 hari ke depan dan diperbarui setiap aplikasi dibuka. Buka aplikasi minimal seminggu sekali.
+- Acara yang dicentang selesai tidak berbunyi lagi.
+- Pengaturan suara per acara tersimpan di HP ini saja.
+
+## Warna layar alarm dan pop-up
+Garis tiga (kanan atas) → **Warna layar alarm**. Ada pratinjau langsung. Pilih tema siap pakai (Bold Pop, Aurora, Noir, Samudra, Senja, Putih), atau atur sendiri warna latar, gaya latar (satu warna atau gradasi), warna tulisan, tombol utama, dan tombol tunda. Jika kontras tulisan terlalu rendah, muncul peringatan. Tombol **Uji tampilan (5 detik)** menampilkan layar alarm sungguhan. Pop-up notifikasi memakai warna latar pertama, warna tulisan, dan warna tombol utama.
 
 ## Memilih nada alarm
-Garis tiga (kanan atas) → **Notifikasi** → kartu **Alarm HP** → **Nada alarm**. Ketuk satu nada untuk memilih sekaligus mendengar contohnya (di volume alarm). Pilihannya: Bawaan HP, Marimba, Lonceng, Kristal, Sonar, Pagi, dan Digital. Tombol **Hentikan contoh suara** menghentikan contoh yang sedang diputar.
+Garis tiga (kanan atas) → **Alarm dan nada**. Ketuk satu nada untuk memilih sekaligus mendengar contohnya (di volume alarm): Bawaan HP, Marimba, Lonceng, Kristal, Sonar, Pagi, dan Digital. Tombol **Uji pop-up tanpa suara** mencoba pop-up senyap.
 
-Nada-nada ini dibuat orisinal untuk aplikasi ini, bergaya lembut seperti nada iPhone, tetapi bukan nada milik Apple (nada asli iPhone dilindungi hak cipta dan tidak bisa disertakan). Jika ingin suara sendiri, pilih **Bawaan HP** lalu ganti nada alarm bawaan di aplikasi Jam HP.
+Nada-nada ini dibuat orisinal untuk aplikasi ini, bukan nada milik Apple (nada asli iPhone dilindungi hak cipta). Untuk suara sendiri, pilih **Bawaan HP** lalu ganti nada alarm di aplikasi Jam HP.
+
+## Telegram dan WhatsApp
+Menu Telegram dan WhatsApp sudah dihapus dari aplikasi. Pengingat kini sepenuhnya lewat alarm dan pop-up di HP.
 
 ## Memperbarui aplikasi
 Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Replace**. Folder tersembunyi `.git` tidak akan terhapus. Lalu dari folder proyek: `git add .`, `git commit -m "update"`, `git push`. GitHub membangun APK baru di Releases. Pasang di atas yang lama (tanpa uninstall); data dan pengaturan tetap ada karena APK memakai kunci tanda tangan yang sama.
@@ -78,7 +86,8 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 | Gejala | Penyebab / solusi |
 |---|---|
 | Actions merah | Salin baris galat terakhir ke saya. |
-| Alarm acara tidak berbunyi padahal Uji alarm berbunyi | Buka kartu Alarm HP: baris "alarm terjadwal" harus hijau. Jika merah, buka acara dan pilih Tepat waktu/10 menit pada "Alarm di HP ini", lalu simpan. Kartu acara harus berlabel Alarm HP. |
+| Pop-up muncul tapi tidak ada suara | Saklar **Suara alarm** di form acara mati, atau volume **alarm** HP nol. |
+| Tidak muncul apa-apa pada jam acara | Buka Alarm dan nada: baris "alarm terjadwal" harus hijau. Jika merah, buka acara lalu Simpan ulang. |
 | Uji alarm tidak berbunyi sama sekali | Cek kartu Alarm HP: semua status harus hijau. Pastikan volume **alarm** tidak nol dan mode senyap tidak memblokir. |
 | Berbunyi tapi layar tidak menyala | Aktifkan Izin layar penuh dan izin tampil di layar kunci (Xiaomi). |
 | Alarm tidak bunyi setelah beberapa jam | Hemat baterai belum "Tanpa batasan" atau Mulai otomatis mati. |

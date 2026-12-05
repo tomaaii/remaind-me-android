@@ -13,7 +13,7 @@ import org.json.JSONObject;
 public class AlarmScheduler {
     static final String AKSI = "id.remaind.me.ALARM";
 
-    private static PendingIntent buatPi(Context c, String id, long at, String judul, String isi, int flag) {
+    private static PendingIntent buatPi(Context c, String id, long at, String judul, String isi, boolean suara, int flag) {
         Intent i = new Intent(c, AlarmReceiver.class);
         i.setAction(AKSI);
         i.setData(Uri.parse("remaind://alarm/" + Uri.encode(id)));
@@ -21,17 +21,18 @@ public class AlarmScheduler {
         i.putExtra("at", at);
         i.putExtra("judul", judul);
         i.putExtra("isi", isi);
+        i.putExtra("suara", suara);
         return PendingIntent.getBroadcast(c, 0, i, flag | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /** @return true jika berhasil dijadwalkan (tepat waktu atau cadangan). */
-    public static boolean pasang(Context c, String id, long at, String judul, String isi) {
+    public static boolean pasang(Context c, String id, long at, String judul, String isi, boolean suara) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return false;
         Intent buka = new Intent(c, MainActivity.class);
         PendingIntent tampil = PendingIntent.getActivity(c, 0, buka,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        PendingIntent pi = buatPi(c, id, at, judul, isi, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pi = buatPi(c, id, at, judul, isi, suara, PendingIntent.FLAG_UPDATE_CURRENT);
         try {
             am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, tampil), pi);
             return true;
@@ -49,7 +50,7 @@ public class AlarmScheduler {
     public static void batal(Context c, String id) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        PendingIntent pi = buatPi(c, id, 0, "", "", PendingIntent.FLAG_NO_CREATE);
+        PendingIntent pi = buatPi(c, id, 0, "", "", true, PendingIntent.FLAG_NO_CREATE);
         if (pi != null) {
             am.cancel(pi);
             pi.cancel();
@@ -70,7 +71,7 @@ public class AlarmScheduler {
             if (o == null) continue;
             long at = o.optLong("at", 0);
             if (at <= sekarang) continue;
-            if (pasang(c, o.optString("id"), at, o.optString("judul", "Pengingat"), o.optString("isi", ""))) simpan.put(o);
+            if (pasang(c, o.optString("id"), at, o.optString("judul", "Pengingat"), o.optString("isi", ""), o.optBoolean("suara", true))) simpan.put(o);
         }
         AlarmStore.simpan(c, simpan);
         return simpan.length();
@@ -84,7 +85,7 @@ public class AlarmScheduler {
             JSONObject o = daftar.optJSONObject(i);
             if (o == null) continue;
             long at = o.optLong("at", 0);
-            if (at > sekarang) pasang(c, o.optString("id"), at, o.optString("judul", "Pengingat"), o.optString("isi", ""));
+            if (at > sekarang) pasang(c, o.optString("id"), at, o.optString("judul", "Pengingat"), o.optString("isi", ""), o.optBoolean("suara", true));
         }
     }
 }
