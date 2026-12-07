@@ -59,7 +59,7 @@ Pengaturan → Aplikasi → Kelola aplikasi → **Remaind ME**:
 
 Lalu di layar aplikasi terbaru, tekan lama kartu Remaind ME dan pilih **Kunci** (ikon gembok). Atur volume alarm di Pengaturan → Suara dan getaran → Volume → Alarm.
 
-## Cara memakai alarm (versi 1.5)
+## Cara memakai alarm (versi 1.6)
 Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, ditambah pop-up sebelum mulai sesuai pilihan **Pop-up pengingat sebelum mulai** (H-1 hari, 1 jam, 30 menit, 10 menit, Tepat waktu).
 
 - **Suara alarm** (saklar di form): hidup = berbunyi di volume alarm HP. Mati = pop-up layar penuh tetap muncul tanpa suara.
@@ -69,7 +69,7 @@ Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, dit
 - Pengaturan suara per acara tersimpan di HP ini saja.
 
 ## Memilih tanggal dan jam
-Tanggal mulai dipilih dari **kalender kecil** yang sama dengan menu Kalender. **Hari Minggu dan libur nasional tampil dengan angka merah** (juga di menu Kalender); nama hari libur muncul di bawah kalender. Data libur memakai SKB 3 Menteri tahun **2026 dan 2027**; cuti bersama tidak dimerahkan tetapi namanya ditampilkan. Untuk tahun lain, hanya hari Minggu yang merah. Bila pemerintah mengubah atau menambah libur, edit berkas `js/libur.js`.
+Tanggal mulai dipilih dari **kalender kecil** yang sama dengan menu Kalender. **Pekan dimulai hari Minggu (MG, SN, SL, RB, KM, JM, SB). Hari Minggu dan libur nasional tampil dengan angka merah** (juga di menu Kalender); nama hari libur muncul di bawah kalender. Data libur memakai SKB 3 Menteri tahun **2026 dan 2027**; cuti bersama tidak dimerahkan tetapi namanya ditampilkan. Untuk tahun lain, hanya hari Minggu yang merah. Bila pemerintah mengubah atau menambah libur, edit berkas `js/libur.js`.
 
 Jam mulai dipilih dengan roda.
 

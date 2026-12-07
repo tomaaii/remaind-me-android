@@ -587,7 +587,7 @@
   // ============================================
   // KALENDER (gaya iPhone: titik kecil pada tanggal yang punya acara)
   // ============================================
-  const WD = [['S', 'Senin'], ['S', 'Selasa'], ['R', 'Rabu'], ['K', 'Kamis'], ['J', 'Jumat'], ['S', 'Sabtu'], ['M', 'Minggu']];
+  const WD = [['MG', 'Minggu'], ['SN', 'Senin'], ['SL', 'Selasa'], ['RB', 'Rabu'], ['KM', 'Kamis'], ['JM', 'Jumat'], ['SB', 'Sabtu']];
   const bulanAwal = (y, m) => `${y}-${String(m + 1).padStart(2, '0')}-01`;
   const acaraPada = (tgl) => S.tugas.filter((t) => terjadiPada(t, tgl)).sort((a, b) => (a.jam < b.jam ? -1 : 1));
   function setKal(tgl) { S.cal = { y: +tgl.slice(0, 4), m: +tgl.slice(5, 7) - 1, sel: tgl }; }
@@ -603,7 +603,7 @@
   function renderKal(dir) {
     const box = $('#kalBox'); if (!box || !S.cal) return;
     const { y, m, sel } = S.cal, first = bulanAwal(y, m), hari = hariIni();
-    const start = addDays(first, -((hariMinggu(first) + 6) % 7));           // pekan dimulai Senin
+    const start = addDays(first, -hariMinggu(first));           // pekan dimulai Minggu
     let cells = '';
     for (let i = 0; i < 42; i++) {
       const d = addDays(start, i), ev = acaraPada(d), has = ev.length > 0, all = has && ev.every((t) => t.doneKey === d);
@@ -632,7 +632,7 @@
   function renderKalForm(dir) {
     const box = $('#fKal'); if (!box || !S.fcal) return;
     const { y, m } = S.fcal, sel = $('#f-tgl').value, first = bulanAwal(y, m), hari = hariIni();
-    const start = addDays(first, -((hariMinggu(first) + 6) % 7));
+    const start = addDays(first, -hariMinggu(first));
     let cells = '';
     for (let i = 0; i < 42; i++) {
       const d = addDays(start, i);
