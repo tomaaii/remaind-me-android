@@ -65,13 +65,19 @@
         <div class="field"><label for="f-judul">Judul pengingat</label>
           <input id="f-judul" name="judul" type="text" maxlength="120" placeholder="Contoh: Kirim laporan stok" required></div>
         <div class="field"><span class="lbl">Kategori</span><div id="f-kat" class="chips"></div></div>
-        <div class="row2">
-          <div class="field grow"><label for="f-tgl">Tanggal mulai</label><input id="f-tgl" name="tanggal" type="date" required></div>
-          <div class="field w120"><label for="f-jam">Jam mulai</label><input id="f-jam" name="jam" type="time" required></div>
-        </div>
+        <div class="field"><label for="f-tgl">Tanggal mulai</label><input id="f-tgl" name="tanggal" type="date" required></div>
+        <div class="field"><span class="lbl" id="lbl-jam">Jam mulai (geser roda)</span>
+          <input id="f-jam" name="jam" type="hidden" value="09:00">
+          <div class="wheel" role="group" aria-labelledby="lbl-jam">
+            <div class="wheel-bar" aria-hidden="true"></div>
+            <div class="wcol" id="wJam" tabindex="0" role="spinbutton" aria-label="Jam" aria-valuemin="0" aria-valuemax="23"></div>
+            <div class="wsep" aria-hidden="true">:</div>
+            <div class="wcol" id="wMen" tabindex="0" role="spinbutton" aria-label="Menit" aria-valuemin="0" aria-valuemax="59"></div>
+          </div></div>
         <div class="field"><span class="lbl">Pop-up pengingat sebelum mulai (boleh lebih dari satu)</span><div id="f-remind" class="chips"></div></div>
         <div class="switch-row only-native"><div><b>Suara alarm</b><span>Berbunyi di volume alarm HP. Jika mati, pop-up layar penuh tetap muncul tanpa suara dan tetap tampil sampai Anda menutupnya.</span></div>
           <label class="switch"><input id="f-suara" type="checkbox" role="switch" aria-label="Suara alarm" checked><i></i></label></div>
+        <div class="only-native"><div class="field nada-f"><span class="lbl">Nada pengingat ini (ketuk untuk mendengar)</span><div id="f-nada" class="chips"></div></div></div>
         <div class="field"><span class="lbl">Ulangi</span><div id="f-ulang" class="chips"></div></div>
         <div class="field"><label for="f-zoom">Link Zoom atau meeting (opsional)</label>
           <input id="f-zoom" name="zoom" type="text" maxlength="300" placeholder="Tempel link di sini" inputmode="url"></div>

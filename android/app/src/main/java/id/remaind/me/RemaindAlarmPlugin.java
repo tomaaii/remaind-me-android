@@ -43,6 +43,8 @@ public class RemaindAlarmPlugin extends Plugin {
                     n.put("judul", o.optString("judul", "Pengingat"));
                     n.put("isi", o.optString("isi", ""));
                     n.put("suara", o.optBoolean("suara", true));
+                    String nd = o.optString("nada", "");
+                    n.put("nada", nd.matches("[a-z0-9_]{1,24}") ? nd : "");
                     bersih.put(n);
                 }
             }

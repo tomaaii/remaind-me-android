@@ -199,6 +199,7 @@
       late ? `<span class="tag warn">Terlambat · ${esc(labelTgl(key))}</span>` : '',
       t.zoom ? '<span class="tag">Link Zoom</span>' : '',
       NATIVE && S.suara[t.id] === false ? '<span class="tag">Tanpa suara</span>' : '',
+      NATIVE && S.suara[t.id] !== false && S.nadaT[t.id] ? `<span class="tag">Nada: ${esc(namaNada(S.nadaT[t.id]))}</span>` : '',
       t.butuhFoto ? `<span class="tag">${t.fotoUrl ? 'Foto tersimpan' : 'Perlu foto'}</span>` : ''
     ].join('');
     return `<div class="card k-${esc(String(t.kategori).toLowerCase())}${done ? ' done' : ''}${late ? ' late' : ''}" data-card="${esc(t.id)}" style="--i:${Math.min(idx, 8)}">
@@ -311,20 +312,74 @@
   // ============================================
   // FORM TAMBAH / UBAH
   // ============================================
+  // ---------- nada per pengingat + roda jam ----------
+  const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital']];
+  const namaNada = (id) => (NADA.find((n) => n[0] === id) || [0, id])[1];
+  function renderNadaForm() {
+    const el = $('#f-nada'); if (!el) return;
+    const cur = S.F.nada || '';
+    el.innerHTML = [['', 'Ikut pengaturan']].concat(NADA).map(([id, nama]) => `<button type="button" class="chip" data-act="fnada" data-v="${id}" aria-pressed="${cur === id}">${nama}</button>`).join('');
+  }
+  const RH = 44;
+  const roda = { jam: { el: null, n: 24 }, men: { el: null, n: 60 } };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  function bangunRoda(r, el) {
+    r.el = el; let h = '';
+    for (let c = 0; c < 3; c++) for (let i = 0; i < r.n; i++) h += `<div class="wi" data-i="${i}">${pad2(i)}</div>`;
+    el.innerHTML = h;
+  }
+  function nilaiRoda(r) { return ((Math.round(r.el.scrollTop / RH) % r.n) + r.n) % r.n; }
+  function tandaiRoda(r) {
+    const k = Math.round(r.el.scrollTop / RH); const it = r.el.children;
+    const lama = r.el.querySelector('.sel'); if (lama && lama !== it[k]) lama.classList.remove('sel');
+    if (it[k]) it[k].classList.add('sel');
+    r.el.setAttribute('aria-valuenow', String(k % r.n)); r.el.setAttribute('aria-valuetext', pad2(k % r.n));
+  }
+  function simpanJam() { $('#f-jam').value = pad2(nilaiRoda(roda.jam)) + ':' + pad2(nilaiRoda(roda.men)); }
+  function setJam(str) {
+    $('#f-jam').value = /^\d{2}:\d{2}$/.test(str) ? str : '09:00';
+    const [h, m] = $('#f-jam').value.split(':').map(Number);
+    const taruh = () => {
+      [[roda.jam, h], [roda.men, m]].forEach(([r, v]) => { if (r.el) { r.el.scrollTop = (r.n + v) * RH; tandaiRoda(r); } });
+    };
+    taruh(); requestAnimationFrame(taruh); setTimeout(taruh, 120); setTimeout(taruh, 350);
+  }
+  function pasangRoda() {
+    const ej = $('#wJam'), em = $('#wMen'); if (!ej || !em) return;
+    bangunRoda(roda.jam, ej); bangunRoda(roda.men, em);
+    [roda.jam, roda.men].forEach((r) => {
+      let t = null, raf = 0;
+      r.el.addEventListener('scroll', () => {
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; tandaiRoda(r); });
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const k = Math.round(r.el.scrollTop / RH);
+          if (k < r.n || k >= 2 * r.n) r.el.scrollTop = (r.n + (k % r.n)) * RH;
+          tandaiRoda(r); simpanJam();
+        }, 110);
+      }, { passive: true });
+      r.el.addEventListener('click', (e) => { const it = e.target.closest('.wi'); if (it) r.el.scrollTo({ top: Array.prototype.indexOf.call(r.el.children, it) * RH, behavior: 'smooth' }); });
+      r.el.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0; if (!d) return;
+        e.preventDefault(); r.el.scrollTo({ top: Math.round(r.el.scrollTop / RH + d) * RH, behavior: 'smooth' });
+      });
+    });
+  }
   function defaultForm() {
     let tgl = hariIni(); let jam = jamSekarang();
     let h = parseInt(jam.slice(0, 2), 10) + 1;
     if (h > 23) { tgl = addDays(tgl, 1); h = 7; }
-    return { id: null, judul: '', kategori: 'Kerja', tanggal: tgl, jam: String(h).padStart(2, '0') + ':00', remind: ['10 menit', 'Tepat waktu'], ulang: 'Tidak', zoom: '', butuhFoto: false, suara: true };
+    return { id: null, judul: '', kategori: 'Kerja', tanggal: tgl, jam: String(h).padStart(2, '0') + ':00', remind: ['10 menit', 'Tepat waktu'], ulang: 'Tidak', zoom: '', butuhFoto: false, suara: true, nada: '' };
   }
 
   function isiForm() {
     const F = S.F;
-    $('#f-judul').value = F.judul; $('#f-tgl').value = F.tanggal; $('#f-jam').value = F.jam;
+    $('#f-judul').value = F.judul; $('#f-tgl').value = F.tanggal; setJam(F.jam);
     $('#f-zoom').value = F.zoom; $('#f-foto').checked = !!F.butuhFoto;
     $('#f-kat').innerHTML = chipsHtml(KAT, F.kategori, 'fkat');
     $('#f-remind').innerHTML = chipsHtml(REMIND, F.remind, 'fremind');
     $('#f-suara').checked = F.suara !== false;
+    renderNadaForm();
     $('#f-ulang').innerHTML = chipsHtml(ULANG, F.ulang, 'fulang');
     $('#btnHapus').hidden = !F.id; $('#btnHapus').textContent = 'Hapus pengingat';
     $('#formErr').hidden = true;
@@ -335,7 +390,7 @@
     const t = id ? cari(id) : null;
     if (S.screen !== 'form') S.from = S.screen;
     S.editId = t ? t.id : null;
-    S.F = t ? { id: t.id, judul: t.judul, kategori: t.kategori, tanggal: t.tanggal, jam: t.jam, remind: t.remind.slice(), ulang: t.ulang, zoom: t.zoom, butuhFoto: t.butuhFoto, suara: S.suara[t.id] !== false } : defaultForm();
+    S.F = t ? { id: t.id, judul: t.judul, kategori: t.kategori, tanggal: t.tanggal, jam: t.jam, remind: t.remind.slice(), ulang: t.ulang, zoom: t.zoom, butuhFoto: t.butuhFoto, suara: S.suara[t.id] !== false, nada: S.nadaT[t.id] || '' } : defaultForm();
     if (!t && tgl) { S.F.tanggal = tgl; if (tgl !== hariIni()) S.F.jam = '09:00'; }
     else if (!t && S.screen === 'hari' && S.sd > hariIni()) { S.F.tanggal = S.sd; S.F.jam = '09:00'; }
     isiForm();
@@ -349,7 +404,7 @@
     F.judul = $('#f-judul').value.trim(); F.tanggal = $('#f-tgl').value; F.jam = $('#f-jam').value; F.zoom = $('#f-zoom').value.trim();
     F.butuhFoto = $('#f-foto').checked;
     const err = !F.judul ? 'Judul pengingat wajib diisi.' : !F.tanggal ? 'Tanggal mulai wajib diisi.' : !F.jam ? 'Jam mulai wajib diisi.' : '';
-    if (err) { const el = $('#formErr'); el.textContent = err; el.hidden = false; (!F.judul ? $('#f-judul') : !F.tanggal ? $('#f-tgl') : $('#f-jam')).focus(); return; }
+    if (err) { const el = $('#formErr'); el.textContent = err; el.hidden = false; (!F.judul ? $('#f-judul') : !F.tanggal ? $('#f-tgl') : $('#wJam')).focus(); return; }
 
     const lama = F.id ? cari(F.id) : null;
     const t = {
@@ -360,7 +415,11 @@
     };
     if (lama) Object.assign(lama, t); else S.tugas.push(t);
     save('rm_tugas', S.tugas);
-    if (NATIVE) { S.suara[t.id] = $('#f-suara').checked; save('rm_suara', S.suara); }
+    if (NATIVE) {
+      S.suara[t.id] = $('#f-suara').checked; save('rm_suara', S.suara);
+      if (F.nada) S.nadaT[t.id] = F.nada; else delete S.nadaT[t.id];
+      save('rm_nadat', S.nadaT);
+    }
     antri({ op: 'upsert', task: t });
     S.tab = terjadiPada(t, hariIni()) ? 'hari' : 'mendatang';
     renderList();
@@ -379,6 +438,7 @@
     const id = S.F.id; if (!id) return;
     S.tugas = S.tugas.filter((t) => t.id !== id); save('rm_tugas', S.tugas);
     if (S.suara[id] !== undefined) { delete S.suara[id]; save('rm_suara', S.suara); }
+    if (S.nadaT[id] !== undefined) { delete S.nadaT[id]; save('rm_nadat', S.nadaT); }
     antri({ op: 'delete', id });
     renderList(); go(S.from === 'kal' ? 'kal' : 'hari'); toast('Pengingat dihapus.');
   }
@@ -450,6 +510,7 @@
   const OFFS = { 'H-1 hari': 1440, '1 jam': 60, '30 menit': 30, '10 menit': 10, 'Tepat waktu': 0 };
   const lblM = (m) => (m >= 1440 ? Math.round(m / 1440) + ' hari' : m >= 60 ? (m / 60) + ' jam' : m + ' menit');
   S.suara = load('rm_suara', {});
+  S.nadaT = load('rm_nadat', {});
 
   function hitungAlarm() {
     const out = [], now = Date.now(), hari = hariIni();
@@ -461,13 +522,12 @@
         const d = addDays(hari, i); if (!terjadiPada(t, d) || t.doneKey === d) continue;
         ms.forEach((m) => {
           const at = Date.parse(d + 'T' + t.jam + ':00+07:00') - m * 60000;
-          if (at > now + 3000) out.push({ id: t.id + '|' + d + '|' + m, at, suara, judul: t.judul, isi: t.jam + ' · ' + t.kategori + (m ? ' (' + lblM(m) + ' lagi)' : '') });
+          if (at > now + 3000) out.push({ id: t.id + '|' + d + '|' + m, at, suara, nada: S.nadaT[t.id] || '', judul: t.judul, isi: t.jam + ' · ' + t.kategori + (m ? ' (' + lblM(m) + ' lagi)' : '') });
         });
       }
     });
     return out.sort((a, b) => a.at - b.at).slice(0, 200);
   }
-  const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital']];
   S.nada = load('rm_nada', 'bawaan');
   function renderNada() {
     const el = $('#nadaList'); if (!el) return;
@@ -711,6 +771,7 @@
       case 'atGaya': S.at.gaya = v; renderWarna(); simpanAt(); break;
       case 'atReset': S.at = Object.assign({}, AT_DEF); renderWarna(); simpanAt(); toast('Dikembalikan ke Bold Pop.'); break;
       case 'nada': pilihNada(v); break;
+      case 'fnada': S.F.nada = v; renderNadaForm(); if (NATIVE) Alarm.contoh({ nama: v || S.nada }).catch(() => { /* abaikan */ }); break;
       case 'nadaStop': if (NATIVE) Alarm.hentikanContoh().catch(() => { /* abaikan */ }); break;
       case 'day': pilihHari(v); break;
       case 'calPrev': geserBulan(-1); break;
@@ -743,6 +804,7 @@
   function init() {
     if (NATIVE) document.documentElement.classList.add('is-native');
     applyTheme();
+    pasangRoda();
     setKal(hariIni());
     judulHeader();
     S.F = defaultForm();

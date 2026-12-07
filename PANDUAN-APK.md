@@ -59,7 +59,7 @@ Pengaturan → Aplikasi → Kelola aplikasi → **Remaind ME**:
 
 Lalu di layar aplikasi terbaru, tekan lama kartu Remaind ME dan pilih **Kunci** (ikon gembok). Atur volume alarm di Pengaturan → Suara dan getaran → Volume → Alarm.
 
-## Cara memakai alarm (versi 1.3)
+## Cara memakai alarm (versi 1.4)
 Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, ditambah pop-up sebelum mulai sesuai pilihan **Pop-up pengingat sebelum mulai** (H-1 hari, 1 jam, 30 menit, 10 menit, Tepat waktu).
 
 - **Suara alarm** (saklar di form): hidup = berbunyi di volume alarm HP. Mati = pop-up layar penuh tetap muncul tanpa suara.
@@ -68,11 +68,16 @@ Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, dit
 - Acara yang dicentang selesai tidak berbunyi lagi.
 - Pengaturan suara per acara tersimpan di HP ini saja.
 
+## Memilih jam
+Jam mulai dipilih dengan **dua roda** (jam dan menit) seperti pemutar jam iPhone: geser ke atas atau bawah, atau ketuk angkanya. Roda berputar terus (setelah 23 kembali ke 00, setelah 59 kembali ke 00).
+
 ## Warna layar alarm dan pop-up
 Garis tiga (kanan atas) → **Warna layar alarm**. Ada pratinjau langsung. Pilih tema siap pakai (Bold Pop, Aurora, Noir, Samudra, Senja, Putih), atau atur sendiri warna latar, gaya latar (satu warna atau gradasi), warna tulisan, tombol utama, dan tombol tunda. Jika kontras tulisan terlalu rendah, muncul peringatan. Tombol **Uji tampilan (5 detik)** menampilkan layar alarm sungguhan. Pop-up notifikasi memakai warna latar pertama, warna tulisan, dan warna tombol utama.
 
 ## Memilih nada alarm
-Garis tiga (kanan atas) → **Alarm dan nada**. Ketuk satu nada untuk memilih sekaligus mendengar contohnya (di volume alarm): Bawaan HP, Marimba, Lonceng, Kristal, Sonar, Pagi, dan Digital. Tombol **Uji pop-up tanpa suara** mencoba pop-up senyap.
+**Nada per pengingat (baru di 1.4):** di form pengingat ada bagian **Nada pengingat ini**. Ketuk satu nada untuk mendengar contohnya, lalu simpan. **Ikut pengaturan** berarti memakai nada umum di bawah. Pengingat yang memakai nada khusus diberi label "Nada: ..." di daftar. Tunda 10 menit memakai nada yang sama.
+
+**Nada umum:** Garis tiga (kanan atas) → **Alarm dan nada**. Ketuk satu nada untuk memilih sekaligus mendengar contohnya (di volume alarm): Bawaan HP, Marimba, Lonceng, Kristal, Sonar, Pagi, dan Digital. Tombol **Uji pop-up tanpa suara** mencoba pop-up senyap.
 
 Nada-nada ini dibuat orisinal untuk aplikasi ini, bukan nada milik Apple (nada asli iPhone dilindungi hak cipta). Untuk suara sendiri, pilih **Bawaan HP** lalu ganti nada alarm di aplikasi Jam HP.
 

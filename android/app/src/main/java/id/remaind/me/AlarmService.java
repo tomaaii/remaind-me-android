@@ -115,7 +115,8 @@ public class AlarmService extends Service {
         try {
             selesaiSuara();
             AlarmNada.hentikanContoh();
-            Uri uri = AlarmNada.uri(this, AlarmNada.dapatkan(this));
+            String khusus = AlarmStore.nadaUntuk(this, idAktif);
+            Uri uri = AlarmNada.uri(this, khusus.isEmpty() ? AlarmNada.dapatkan(this) : khusus);
             pemutar = new MediaPlayer();
             pemutar.setAudioAttributes(AlarmNada.atributAlarm());
             pemutar.setDataSource(this, uri);
