@@ -6,7 +6,7 @@
   --a:#FF7A59;--b:#FFD23F;--c:#B9A7FF;
   --bg:#FFF6D6;--card:#fff;--ink:#111;--sub:#4A4636;--bd:#111;--sh:#111;--mute:#7A745E;--done:#6B6650;
   --k-kerja:#7FD6FF;--k-meeting:#B9A7FF;--k-pribadi:#9BE8A5;
-  --danger:#C62828;--ok:#1E9E5A;
+  --danger:#C62828;--ok:#1E9E5A;--red:#C4161C;
   --nav-h:100px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -280,3 +280,14 @@ html.is-native #warnaBox{display:flex}
 .wi.sel{color:var(--ink);font-size:30px}
 .wsep{position:relative;z-index:1;font-size:30px;font-weight:700;color:var(--ink);width:14px;text-align:center}
 .nada-f .chip{min-height:40px}
+
+/* ===== hari Minggu dan libur nasional: angka merah ===== */
+.day.red .n{color:var(--red)}
+.day.red.sel .n{color:#FF8A8A}
+.cal-wd span.red{color:var(--red)}
+.cal-info{margin:6px 6px 2px;padding-top:8px;border-top:3px solid var(--bd);font-size:14px;font-weight:700;text-transform:capitalize}
+.cal-info em{display:block;font-style:normal;font-size:12.5px;color:var(--red);text-transform:none}
+.cal-info em.cuti{color:var(--sub)}
+.kal-count em,.kal-libur{font-style:normal;color:var(--red);font-weight:700}
+.kal-libur.cuti{color:var(--sub)}
+.cal-now{white-space:nowrap;padding:0 10px}.cal-month{font-size:19px;line-height:1.15}

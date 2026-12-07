@@ -83,7 +83,7 @@
     const p = PRESET[S.set.preset] || PRESET[0];
     const dark = S.set.theme === 'dark';
     const v = { '--a': p.a, '--b': p.b, '--c': p.c };
-    if (dark) Object.assign(v, { '--bg': '#16141C', '--card': '#232029', '--ink': '#F6F1E3', '--sub': '#CFC9B8', '--bd': '#F6F1E3', '--sh': '#000', '--mute': '#8F8A7A', '--done': '#A39E8D', '--danger': '#FF8A80', '--ok': '#4ADE80' });
+    if (dark) Object.assign(v, { '--bg': '#16141C', '--card': '#232029', '--ink': '#F6F1E3', '--sub': '#CFC9B8', '--bd': '#F6F1E3', '--sh': '#000', '--mute': '#8F8A7A', '--done': '#A39E8D', '--danger': '#FF8A80', '--ok': '#4ADE80', '--red': '#FF7B7B' });
     else Object.assign(v, { '--bg': '#FFF6D6', '--card': '#fff', '--ink': '#111', '--sub': '#4A4636', '--bd': '#111', '--sh': '#111', '--mute': '#7A745E', '--done': '#6B6650', '--danger': '#C62828', '--ok': '#1E9E5A' });
     return { v, p, dark };
   }
@@ -200,7 +200,7 @@
       t.zoom ? '<span class="tag">Link Zoom</span>' : '',
       NATIVE && S.suara[t.id] === false ? '<span class="tag">Tanpa suara</span>' : '',
       NATIVE && S.suara[t.id] !== false && S.nadaT[t.id] ? `<span class="tag">Nada: ${esc(namaNada(S.nadaT[t.id]))}</span>` : '',
-      t.butuhFoto ? `<span class="tag">${t.fotoUrl ? 'Foto tersimpan' : 'Perlu foto'}</span>` : ''
+      ''
     ].join('');
     return `<div class="card k-${esc(String(t.kategori).toLowerCase())}${done ? ' done' : ''}${late ? ' late' : ''}" data-card="${esc(t.id)}" style="--i:${Math.min(idx, 8)}">
       <button type="button" class="card-body" data-act="edit" data-id="${esc(t.id)}" aria-label="Ubah: ${esc(t.judul)}">
@@ -256,8 +256,6 @@
     } else {
       $('#list').innerHTML = items.map((i, n) => kartuHtml(i, S.tab, n)).join('');
     }
-    $('#banner').hidden = Api.enabled();
-    if (!Api.enabled()) $('#banner').innerHTML = '<b>Mode lokal.</b> Data hanya di HP ini; alarm tetap berjalan. Sinkron antar perangkat: menu ☰ → Tampilan dan sambungan.';
     renderKal();
     jadwalAlarm();
   }
@@ -273,40 +271,6 @@
     t.doneKey = baru ? key : (t.doneKey === key ? '' : t.doneKey);
     save('rm_tugas', S.tugas); renderList();                    // UI instan
     antri({ op: 'done', id, key, value: baru });                // sinkron di latar belakang
-    if (baru && t.butuhFoto && !t.fotoUrl) bukaFoto(t, key);
-  }
-
-  // ---------- foto bukti ----------
-  let fotoCtx = null;
-  function bukaFoto(t, key) {
-    fotoCtx = { id: t.id, key };
-    $('#mfTask').textContent = t.judul;
-    $('#modalFoto').hidden = false;
-  }
-  function tutupFoto() { $('#modalFoto').hidden = true; fotoCtx = null; $('#mfFile').value = ''; }
-
-  async function kompres(file) {
-    const url = URL.createObjectURL(file);
-    try {
-      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
-      const maks = 1280; const sk = Math.min(1, maks / Math.max(img.width, img.height));
-      const c = document.createElement('canvas'); c.width = Math.round(img.width * sk); c.height = Math.round(img.height * sk);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.72).split(',')[1];
-    } finally { URL.revokeObjectURL(url); }
-  }
-
-  async function kirimFoto(file) {
-    const ctx = fotoCtx; tutupFoto();
-    if (!ctx || !file) return;
-    if (!Api.enabled()) { toast('Foto butuh koneksi ke server (isi Sambungan server di menu Tema).', true); return; }
-    toast('Mengunggah foto…');
-    try {
-      const b64 = await kompres(file);
-      const r = await Api.post('uploadFoto', { id: ctx.id, key: ctx.key, mime: 'image/jpeg', base64: b64 });
-      const t = cari(ctx.id); if (t) { t.fotoUrl = r.data.url; save('rm_tugas', S.tugas); renderList(); }
-      toast('Foto bukti tersimpan.');
-    } catch (e) { toast('Gagal unggah foto: ' + e.message, true); }
   }
 
   // ============================================
@@ -374,8 +338,8 @@
 
   function isiForm() {
     const F = S.F;
-    $('#f-judul').value = F.judul; $('#f-tgl').value = F.tanggal; setJam(F.jam);
-    $('#f-zoom').value = F.zoom; $('#f-foto').checked = !!F.butuhFoto;
+    $('#f-judul').value = F.judul; setTglForm(F.tanggal); setJam(F.jam);
+    $('#f-zoom').value = F.zoom;
     $('#f-kat').innerHTML = chipsHtml(KAT, F.kategori, 'fkat');
     $('#f-remind').innerHTML = chipsHtml(REMIND, F.remind, 'fremind');
     $('#f-suara').checked = F.suara !== false;
@@ -390,11 +354,10 @@
     const t = id ? cari(id) : null;
     if (S.screen !== 'form') S.from = S.screen;
     S.editId = t ? t.id : null;
-    S.F = t ? { id: t.id, judul: t.judul, kategori: t.kategori, tanggal: t.tanggal, jam: t.jam, remind: t.remind.slice(), ulang: t.ulang, zoom: t.zoom, butuhFoto: t.butuhFoto, suara: S.suara[t.id] !== false, nada: S.nadaT[t.id] || '' } : defaultForm();
+    S.F = t ? { id: t.id, judul: t.judul, kategori: t.kategori, tanggal: t.tanggal, jam: t.jam, remind: t.remind.slice(), ulang: t.ulang, zoom: t.zoom, butuhFoto: false, suara: S.suara[t.id] !== false, nada: S.nadaT[t.id] || '' } : defaultForm();
     if (!t && tgl) { S.F.tanggal = tgl; if (tgl !== hariIni()) S.F.jam = '09:00'; }
     else if (!t && S.screen === 'hari' && S.sd > hariIni()) { S.F.tanggal = S.sd; S.F.jam = '09:00'; }
     isiForm();
-    const fl = $('#fotoLink'); if (fl) { fl.hidden = !(t && t.fotoUrl); if (t && t.fotoUrl) fl.href = t.fotoUrl; }
     go('form');
   }
 
@@ -402,14 +365,13 @@
     e.preventDefault();
     const F = S.F;
     F.judul = $('#f-judul').value.trim(); F.tanggal = $('#f-tgl').value; F.jam = $('#f-jam').value; F.zoom = $('#f-zoom').value.trim();
-    F.butuhFoto = $('#f-foto').checked;
     const err = !F.judul ? 'Judul pengingat wajib diisi.' : !F.tanggal ? 'Tanggal mulai wajib diisi.' : !F.jam ? 'Jam mulai wajib diisi.' : '';
     if (err) { const el = $('#formErr'); el.textContent = err; el.hidden = false; (!F.judul ? $('#f-judul') : !F.tanggal ? $('#f-tgl') : $('#wJam')).focus(); return; }
 
     const lama = F.id ? cari(F.id) : null;
     const t = {
       id: F.id || uid(), judul: F.judul, kategori: F.kategori, tanggal: F.tanggal, jam: F.jam, ulang: F.ulang,
-      remind: F.remind.slice(), zoom: F.zoom, butuhFoto: F.butuhFoto,
+      remind: F.remind.slice(), zoom: F.zoom, butuhFoto: false,
       doneKey: lama ? lama.doneKey : '', fotoUrl: lama ? lama.fotoUrl : '',
       createdAt: lama ? lama.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString()
     };
@@ -632,7 +594,7 @@
 
   function renderKalList() {
     const sel = S.cal.sel, list = acaraPada(sel), selesai = list.filter((t) => t.doneKey === sel).length;
-    $('#kalHead').innerHTML = `<div><div class="kal-date">${esc(fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' }))}</div><div class="kal-count">${list.length ? `${selesai} dari ${list.length} selesai` : 'Tidak ada acara'}</div></div><button type="button" class="kal-add" data-act="kalAdd">+ Tambah</button>`;
+    $('#kalHead').innerHTML = `<div><div class="kal-date">${esc(fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' }))}</div><div class="kal-count">${infoLibur(sel)}${list.length ? `${selesai} dari ${list.length} selesai` : 'Tidak ada acara'}</div></div><button type="button" class="kal-add" data-act="kalAdd">+ Tambah</button>`;
     $('#kalList').innerHTML = list.length
       ? list.map((t, i) => kartuHtml({ t, key: sel, late: false }, 'hari', i)).join('')
       : '<div class="empty"><b>Tidak ada acara</b>Tekan Tambah untuk membuat acara di tanggal ini.</div>';
@@ -645,17 +607,51 @@
     let cells = '';
     for (let i = 0; i < 42; i++) {
       const d = addDays(start, i), ev = acaraPada(d), has = ev.length > 0, all = has && ev.every((t) => t.doneKey === d);
-      const cls = ['day', d.slice(0, 7) !== first.slice(0, 7) ? 'out' : '', d === hari ? 'today' : '', d === sel ? 'sel' : '', has ? 'has' : '', all ? 'alldone' : ''].filter(Boolean).join(' ');
-      const lbl = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (has ? `, ${ev.length} acara` : ', tidak ada acara');
+      const cls = ['day', d.slice(0, 7) !== first.slice(0, 7) ? 'out' : '', d === hari ? 'today' : '', d === sel ? 'sel' : '', has ? 'has' : '', all ? 'alldone' : '', Libur.merah(d) ? 'red' : ''].filter(Boolean).join(' ');
+      const lbl = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (Libur.nama(d) ? ', libur ' + Libur.nama(d) : '') + (has ? `, ${ev.length} acara` : ', tidak ada acara');
       cells += `<button type="button" class="${cls}" data-act="day" data-v="${d}" aria-label="${esc(lbl)}" aria-pressed="${d === sel}"><span class="n">${+d.slice(8)}</span><i class="dot"></i></button>`;
     }
     box.innerHTML = `<div class="cal-top"><h2 class="cal-month">${esc(fmt(first, { month: 'long', year: 'numeric' }))}</h2>
       <div class="cal-btns"><button type="button" class="cal-now" data-act="calNow">Hari ini</button>
       <button type="button" class="cal-btn" data-act="calPrev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="cal-btn" data-act="calNext" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-      <div class="cal-wd">${WD.map((w) => `<span title="${w[1]}">${w[0]}</span>`).join('')}</div>
+      <div class="cal-wd">${WD.map((w) => `<span title="${w[1]}"${w[1] === 'Minggu' ? ' class="red"' : ''}>${w[0]}</span>`).join('')}</div>
       <div class="cal-grid${dir ? ' sl-' + dir : ''}">${cells}</div>`;
     renderKalList();
+  }
+
+  function infoLibur(tgl) {
+    const n = Libur.nama(tgl), c = Libur.cuti(tgl);
+    return n ? `<span class="kal-libur">Libur: ${esc(n)} · </span>` : c ? `<span class="kal-libur cuti">${esc(c)} · </span>` : '';
+  }
+
+  // kalender mini di form "Tanggal mulai" (tampilan sama dengan menu Kalender)
+  function setTglForm(tgl) {
+    $('#f-tgl').value = tgl; S.fcal = { y: +tgl.slice(0, 4), m: +tgl.slice(5, 7) - 1 }; renderKalForm();
+  }
+  function renderKalForm(dir) {
+    const box = $('#fKal'); if (!box || !S.fcal) return;
+    const { y, m } = S.fcal, sel = $('#f-tgl').value, first = bulanAwal(y, m), hari = hariIni();
+    const start = addDays(first, -((hariMinggu(first) + 6) % 7));
+    let cells = '';
+    for (let i = 0; i < 42; i++) {
+      const d = addDays(start, i);
+      const cls = ['day', d.slice(0, 7) !== first.slice(0, 7) ? 'out' : '', d === hari ? 'today' : '', d === sel ? 'sel' : '', Libur.merah(d) ? 'red' : ''].filter(Boolean).join(' ');
+      const lbl = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (Libur.nama(d) ? ', libur ' + Libur.nama(d) : '');
+      cells += `<button type="button" class="${cls}" data-act="fday" data-v="${d}" aria-label="${esc(lbl)}" aria-pressed="${d === sel}"><span class="n">${+d.slice(8)}</span></button>`;
+    }
+    const n = Libur.nama(sel), c = Libur.cuti(sel);
+    box.innerHTML = `<div class="cal-top"><h2 class="cal-month">${esc(fmt(first, { month: 'long', year: 'numeric' }))}</h2>
+      <div class="cal-btns"><button type="button" class="cal-now" data-act="fNow">Hari ini</button>
+      <button type="button" class="cal-btn" data-act="fPrev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="cal-btn" data-act="fNext" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+      <div class="cal-wd">${WD.map((w) => `<span${w[1] === 'Minggu' ? ' class="red"' : ''}>${w[0]}</span>`).join('')}</div>
+      <div class="cal-grid${dir ? ' sl-' + dir : ''}">${cells}</div>
+      <div class="cal-info" aria-live="polite">${esc(fmt(sel, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}${n ? `<em>Libur: ${esc(n)}</em>` : c ? `<em class="cuti">${esc(c)}</em>` : ''}</div>`;
+  }
+  function geserFKal(delta) {
+    let { y, m } = S.fcal; m += delta; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+    S.fcal = { y, m }; renderKalForm(delta > 0 ? 'next' : 'prev');
   }
 
   function geserBulan(delta) {
@@ -777,19 +773,19 @@
       case 'calPrev': geserBulan(-1); break;
       case 'calNext': geserBulan(1); break;
       case 'calNow': setKal(hariIni()); renderKal(); break;
+      case 'fday': { const keBulan = v.slice(0, 7) !== bulanAwal(S.fcal.y, S.fcal.m).slice(0, 7); $('#f-tgl').value = v; if (keBulan) S.fcal = { y: +v.slice(0, 4), m: +v.slice(5, 7) - 1 }; renderKalForm(keBulan ? (v > bulanAwal(S.fcal.y, S.fcal.m) ? 'next' : 'prev') : ''); break; }
+      case 'fPrev': geserFKal(-1); break;
+      case 'fNext': geserFKal(1); break;
+      case 'fNow': setTglForm(hariIni()); break;
       case 'kalAdd': bukaForm(null, S.cal.sel); break;
-      case 'fotoPilih': $('#mfFile').click(); break;
-      case 'fotoLewati': tutupFoto(); break;
     }
   });
 
   $('#formTugas').addEventListener('submit', simpanForm);
   $('#scr-warna').addEventListener('input', (e) => { const k = e.target && e.target.dataset && e.target.dataset.at; if (k && HEX.test(e.target.value)) { S.at[k] = e.target.value; simpanAt(); } });
-  $('#mfFile').addEventListener('change', (e) => kirimFoto(e.target.files[0]));
   $('#w-title').addEventListener('input', (e) => { S.set.wTitle = e.target.value; simpanSet(); });
   $('#w-msg').addEventListener('input', (e) => { S.set.wMsg = e.target.value; simpanSet(); });
-  $('#modalFoto').addEventListener('click', (e) => { if (e.target.id === 'modalFoto') tutupFoto(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tutupFoto(); tutupSambut(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tutupSambut(); } });
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; renderInstall(); });
   window.addEventListener('appinstalled', () => { S.installEvt = null; renderInstall(); toast('Aplikasi terpasang.'); });
