@@ -314,3 +314,7 @@ select{width:100%;min-height:48px;border:3px solid var(--bd);border-radius:14px;
 .sh-c span{font-size:11px;font-weight:600;color:var(--sub)}.sh-c b{font-size:15px;font-variant-numeric:tabular-nums}
 .sh-c.next{background:var(--b);color:#111}.sh-c.next span{color:#111}
 .sh-c.lewat{opacity:.55}
+
+.sh-nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.sh-nrow b{font-size:14px}
+.sh-nrow select{flex:0 0 55%;min-height:44px}

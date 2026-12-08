@@ -119,4 +119,11 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 - Jadwal 5 waktu (Subuh, Dzuhur, Ashar, Maghrib, Isya) muncul sebagai kartu di Hari ini dan Kalender.
 - Pilih kota (28 kota Indonesia, WIB/WITA/WIT). Tidak memakai GPS.
 - Saklar **Bunyi pengingat**: alarm/pop-up berbunyi tepat waktu sholat (hanya di APK), juga tampil di widget.
-- Dihitung offline dengan metode Kemenag; perkiraan, selisih ±1–3 menit dari jadwal resmi. Dijadwalkan 7 hari ke depan, diperbarui tiap aplikasi dibuka.
+- Jadwal diambil dari data resmi Kemenag (lewat api.myquran.com) saat HP online: otomatis tiap aplikasi dibuka (maks. tiap 6 jam), bisa dipaksa dengan tombol **Perbarui jadwal Kemenag sekarang**. Kartu berlabel *Kemenag*; bila offline/gagal memakai hitungan di HP dan berlabel *Perkiraan*.
+- Alarm dijadwalkan 7 hari ke depan; setelah jadwal Kemenag terambil, alarm otomatis memakai jam resmi.
+
+## Notifikasi khusus sholat & nada per waktu (v1.10)
+- Saat masuk waktu sholat muncul notifikasi tersendiri (saluran "Waktu sholat", warna hijau) dan pop-up layar penuh bertuliskan **WAKTU SHOLAT** (tanpa tombol tunda).
+- Di Pengaturan → Waktu sholat, tiap waktu (Subuh–Isya) punya pilihan nada sendiri; ketuk untuk mendengar contoh.
+- Tombol **Back**: dari halaman mana pun kembali ke halaman awal; di halaman awal keluar dari aplikasi.
+- Catatan: pada Android tertentu, pop-up layar penuh saat HP sedang dipakai tampil sebagai notifikasi besar di atas; izinkan "Notifikasi layar penuh" bila diminta.

@@ -128,13 +128,16 @@
       <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
       <div class="card-box">
         <b>Pengingat waktu sholat</b>
-        <p class="muted">Jadwal Subuh, Dzuhur, Ashar, Maghrib, dan Isya dihitung di HP (tanpa internet) menurut kota yang dipilih.</p>
+        <p class="muted">Jadwal Subuh, Dzuhur, Ashar, Maghrib, dan Isya diambil dari data resmi Kemenag saat HP online (diperbarui otomatis tiap hari). Saat offline memakai hitungan di HP.</p>
         <div class="switch-row"><div><b>Tampilkan waktu sholat</b><span>Kartu jadwal di Hari ini dan Kalender, plus pengingat saat masuk waktu</span></div>
           <label class="switch"><input id="sh-on" type="checkbox" role="switch" aria-label="Tampilkan waktu sholat"><i></i></label></div>
         <div class="switch-row only-native"><div><b>Bunyikan alarm saat masuk waktu</b><span>Bila mati, hanya pop-up tanpa suara</span></div>
           <label class="switch"><input id="sh-suara" type="checkbox" role="switch" aria-label="Bunyikan alarm saat masuk waktu"><i></i></label></div>
         <div class="field"><label for="sh-kota">Kota</label><select id="sh-kota"></select></div>
         <div id="shPrev"></div>
+        <div class="field only-native"><label>Nada tiap waktu sholat</label><div id="shNada"></div></div>
+        <button type="button" class="btn-sec" data-act="shSync" style="width:100%">Perbarui jadwal Kemenag sekarang</button>
+        <p class="muted small" id="shInfo"></p>
         <p class="muted small">Perkiraan menurut metode Kemenag RI (Subuh 20&deg;, Isya 18&deg;, ihtiyath 2 menit). Bisa selisih 1 sampai 3 menit dari jadwal masjid setempat.</p>
       </div>
     </section>

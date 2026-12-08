@@ -475,29 +475,45 @@
   S.nadaT = load('rm_nadat', {});
 
   // ---------- waktu sholat ----------
-  S.sh = Object.assign({ on: true, suara: true, kota: 'jakarta' }, load('rm_sholat', {}));
+  S.sh = Object.assign({ on: true, suara: true, kota: 'jakarta', nada: {} }, load('rm_sholat', {}));
+  if (!S.sh.nada || typeof S.sh.nada !== 'object') S.sh.nada = {};
   if (!Sholat.KOTA[S.sh.kota]) S.sh.kota = 'jakarta';
   const simpanSh = () => save('rm_sholat', S.sh);
   function sholatHtml(tgl) {
     if (!S.sh.on) return '';
-    const w = Sholat.hitung(tgl, S.sh.kota), now = Date.now(), hariIniTgl = tgl === hariIni();
+    const w = Sholat.waktu(tgl, S.sh.kota), now = Date.now(), hariIniTgl = tgl === hariIni();
     const nextIdx = hariIniTgl ? Sholat.NAMA.findIndex(([k]) => Sholat.epoch(tgl, w[k], S.sh.kota) > now) : -1;
     const sel = Sholat.NAMA.map(([k, n], i) => {
       const cls = ['sh-c', i === nextIdx ? 'next' : '', hariIniTgl && (nextIdx === -1 || i < nextIdx) ? 'lewat' : ''].filter(Boolean).join(' ');
       return `<div class="${cls}"><span>${n}</span><b>${w[k]}</b></div>`;
     }).join('');
     const zona = Sholat.KOTA[S.sh.kota][3] === 7 ? 'WIB' : Sholat.KOTA[S.sh.kota][3] === 8 ? 'WITA' : 'WIT';
-    return `<div class="sholat-card" aria-label="Waktu sholat"><div class="sh-top"><b>Waktu sholat</b><small>${esc(Sholat.KOTA[S.sh.kota][0])} · ${zona}</small></div><div class="sh-row">${sel}</div></div>`;
+    return `<div class="sholat-card" aria-label="Waktu sholat"><div class="sh-top"><b>Waktu sholat</b><small>${esc(Sholat.KOTA[S.sh.kota][0])} · ${zona} · ${Sholat.status(tgl, S.sh.kota) === 'kemenag' ? 'Kemenag' : 'Perkiraan'}</small></div><div class="sh-row">${sel}</div></div>`;
+  }
+  let shBusy = false;
+  async function sinkronSholat(paksa) {
+    if (!S.sh.on || shBusy || !navigator.onLine) return;
+    if (!paksa && Sholat.terakhir(S.sh.kota) > Date.now() - 6 * 3600e3 && Sholat.status(addDays(hariIni(), 3), S.sh.kota) === 'kemenag') return;
+    shBusy = true;
+    try { const n = await Sholat.sinkron(S.sh.kota, hariIni()); if (n) { renderSholatSet(); renderList(); refresh(); } if (paksa) toast(n ? 'Jadwal Kemenag diperbarui' : 'Data jadwal tidak ditemukan'); }
+    catch (e) { if (paksa) toast('Gagal mengambil jadwal, memakai perkiraan'); }
+    shBusy = false;
   }
   function renderSholatSet() {
     const k = $('#sh-kota'); if (!k) return;
     if (!k.options.length) k.innerHTML = Object.keys(Sholat.KOTA).map((id) => `<option value="${id}">${Sholat.KOTA[id][0]}</option>`).join('');
     k.value = S.sh.kota; $('#sh-on').checked = S.sh.on; $('#sh-suara').checked = S.sh.suara;
+    const nb = $('#shNada');
+    if (nb) nb.innerHTML = Sholat.NAMA.map(([id, n]) => `<div class="sh-nrow"><b>${n}</b><select class="sh-nada" data-k="${id}" aria-label="Nada ${n}">${[['', 'Ikut pengaturan']].concat(NADA).map(([v, t]) => `<option value="${v}"${(S.sh.nada[id] || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('');
+    const inf = $('#shInfo'), tt = Sholat.terakhir(S.sh.kota);
+    if (inf) inf.textContent = tt ? 'Terakhir diperbarui dari Kemenag: ' + new Date(tt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Belum pernah diambil dari Kemenag (memakai perkiraan). Sambungkan internet lalu tekan Perbarui.';
     $('#shPrev').innerHTML = (() => { const on = S.sh.on; S.sh.on = true; const h = sholatHtml(hariIni()); S.sh.on = on; return h; })();
   }
-  function ubahSholat() {
+  function ubahSholat(e) {
+    const sel = e && e.target && e.target.closest ? e.target.closest('.sh-nada') : null;
+    if (sel) { S.sh.nada[sel.dataset.k] = sel.value; simpanSh(); if (NATIVE) Alarm.contoh({ nama: sel.value || S.nada }).catch(() => { /* abaikan */ }); refresh(); return; }
     S.sh.on = $('#sh-on').checked; S.sh.suara = $('#sh-suara').checked; S.sh.kota = $('#sh-kota').value; simpanSh();
-    renderSholatSet(); renderList();
+    renderSholatSet(); renderList(); sinkronSholat(true);
   }
 
   function hitungAlarm() {
@@ -516,10 +532,10 @@
     });
     if (S.sh.on) {
       for (let i = 0; i <= 7; i++) {
-        const d = addDays(hari, i), w = Sholat.hitung(d, S.sh.kota);
+        const d = addDays(hari, i), w = Sholat.waktu(d, S.sh.kota);
         Sholat.NAMA.forEach(([k, n]) => {
           const at = Sholat.epoch(d, w[k], S.sh.kota);
-          if (at > now + 3000) out.push({ id: 'sholat-' + k + '|' + d + '|0', at, suara: S.sh.suara, nada: '', judul: 'Waktu sholat ' + n, isi: w[k] + ' · ' + Sholat.KOTA[S.sh.kota][0] });
+          if (at > now + 3000) out.push({ id: 'sholat-' + k + '|' + d + '|0', at, suara: S.sh.suara, nada: S.sh.nada[k] || '', judul: 'Waktu sholat ' + n, isi: w[k] + ' · ' + Sholat.KOTA[S.sh.kota][0] });
         });
       }
     }
@@ -735,6 +751,11 @@
   // ============================================
   // NAVIGASI SPA (transisi halus, 0ms)
   // ============================================
+  let dariBack = false, abaikanPop = false;
+  window.addEventListener('popstate', () => {
+    if (abaikanPop) { abaikanPop = false; return; }
+    if (S.screen !== 'hari') { dariBack = true; try { go('hari'); } finally { dariBack = false; } }
+  });
   function go(v) {
     if (v === S.screen) return;
     const old = $('#scr-' + S.screen), nu = $('#scr-' + v);
@@ -746,6 +767,10 @@
     nu.classList.remove('from-right', 'leave-left'); nu.classList.add('active');
     setTimeout(() => old.classList.remove('leave-left', 'from-right'), 320);
     S.screen = v;
+    if (!dariBack) {
+      if (v !== 'hari') { if (!(history.state && history.state.rm)) history.pushState({ rm: 1 }, ''); }
+      else if (history.state && history.state.rm) { abaikanPop = true; history.back(); }
+    }
     const mb = $('#btnMenu'); if (mb) mb.setAttribute('aria-expanded', String(GRUP_SET.includes(v)));
     if (!GRUP_SET.includes(v)) S.balik = v;
     $$('.nav button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -825,6 +850,7 @@
       case 'atGaya': S.at.gaya = v; renderWarna(); simpanAt(); break;
       case 'atReset': S.at = Object.assign({}, AT_DEF); renderWarna(); simpanAt(); toast('Dikembalikan ke Bold Pop.'); break;
       case 'nada': pilihNada(v); break;
+      case 'shSync': sinkronSholat(true); break;
       case 'fnada': S.F.nada = v; renderNadaForm(); if (NATIVE) Alarm.contoh({ nama: v || S.nada }).catch(() => { /* abaikan */ }); break;
       case 'nadaStop': if (NATIVE) Alarm.hentikanContoh().catch(() => { /* abaikan */ }); break;
       case 'day': pilihHari(v); break;
@@ -850,7 +876,7 @@
   window.addEventListener('appinstalled', () => { S.installEvt = null; renderInstall(); toast('Aplikasi terpasang.'); });
   window.addEventListener('online', () => { flush(); refresh(); });
   window.addEventListener('offline', () => setSync('off'));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { S.sd = hariIni(); S.sdCenter = true; renderList(); judulHeader(); refresh(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sinkronSholat(); S.sd = hariIni(); S.sdCenter = true; renderList(); judulHeader(); refresh(); } });
   setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 60000);
 
   // ============================================
@@ -877,4 +903,6 @@
     window.__rmBoot = true;
   }
   init();
+  sinkronSholat();
+  window.addEventListener('online', () => sinkronSholat());
 })();

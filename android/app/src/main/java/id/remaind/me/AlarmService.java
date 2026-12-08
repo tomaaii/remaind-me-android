@@ -36,6 +36,7 @@ public class AlarmService extends Service {
     public static final String SIARAN_SENYAP = "id.remaind.me.ALARM_SENYAP";
     static final String CH_ALARM = "alarm_remaind";
     static final String CH_CADANGAN = "alarm_cadangan";
+    static final String CH_SHOLAT = "alarm_sholat";
     static final int NOTIF_ID = 4242;
     static final long BATAS_BUNYI_MS = 3 * 60 * 1000L;
     static final long BATAS_SENYAP_MS = 15 * 1000L;
@@ -245,6 +246,12 @@ public class AlarmService extends Service {
         senyap.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(senyap);
 
+        NotificationChannel sholat = new NotificationChannel(CH_SHOLAT, "Waktu sholat (layar penuh)", NotificationManager.IMPORTANCE_HIGH);
+        sholat.setSound(null, null);
+        sholat.enableVibration(false);
+        sholat.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(sholat);
+
         Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
         NotificationChannel cadangan = new NotificationChannel(CH_CADANGAN, "Alarm (cadangan)", NotificationManager.IMPORTANCE_HIGH);
         cadangan.setSound(uri, new AudioAttributes.Builder()
@@ -267,6 +274,13 @@ public class AlarmService extends Service {
     static Notification bangunNotif(Context c, String saluran, String id, String judul, String isi, boolean suara,
                                     boolean ongoing, boolean denganAksi, boolean layarPenuh) {
         AlarmTema t = AlarmTema.muat(c);
+        boolean sholat = id != null && id.startsWith("sholat-");
+        if (sholat) {
+            if (CH_ALARM.equals(saluran)) saluran = CH_SHOLAT;
+            t.bgA = 0xFF0B6B4F;
+            t.teks = 0xFFFFFFFF;
+            t.tb1 = 0xFFFFD23F;
+        }
         Intent layar = extras(new Intent(c, AlarmActivity.class), id, judul, isi, suara);
         layar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent buka = PendingIntent.getActivity(c, 1, layar,
@@ -288,6 +302,7 @@ public class AlarmService extends Service {
                 .setCustomContentView(rv)
                 .setCustomHeadsUpContentView(rv)
                 .setColor(t.tb1)
+                .setSubText(sholat ? "Waktu Sholat" : null)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -301,7 +316,7 @@ public class AlarmService extends Service {
             Intent tunda = extras(new Intent(c, AlarmService.class).setAction(AKSI_TUNDA), id, judul, isi, suara);
             b.addAction(0, suara ? "Matikan" : "Selesai", PendingIntent.getService(c, 2, stop,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-            b.addAction(0, "Tunda 10 menit", PendingIntent.getService(c, 3, tunda,
+            if (!sholat) b.addAction(0, "Tunda 10 menit", PendingIntent.getService(c, 3, tunda,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         }
         return b.build();

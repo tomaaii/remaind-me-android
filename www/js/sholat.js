@@ -50,5 +50,68 @@
     const k = KOTA[kunci] || KOTA.jakarta; const [y, m, d] = tgl.split('-').map(Number); const [h, mi] = jam.split(':').map(Number);
     return Date.UTC(y, m - 1, d, h, mi) - k[3] * 3600000;
   }
-  window.Sholat = { KOTA, NAMA, hitung, epoch };
+
+  /* ---- Jadwal resmi Kemenag via internet (api.myquran.com, sumber Bimas Islam Kemenag) ----
+     Disimpan di HP; bila offline / gagal, otomatis memakai hitungan lokal di atas. */
+  const API = 'https://api.myquran.com/v3/sholat';
+  const KEY = 'rm_sholat_online';
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { cache = {}; }
+  const simpan = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* penuh */ } };
+  const NAMA_API = { bandaaceh: 'banda aceh', bandarlampung: 'bandar lampung' };
+  async function ambil(url) {
+    const cap = window.Capacitor, http = cap && cap.Plugins && cap.Plugins.CapacitorHttp;
+    if (http && cap.isNativePlatform && cap.isNativePlatform()) { const r = await http.get({ url, connectTimeout: 15000, readTimeout: 15000 }); if (r.status >= 400) throw new Error('HTTP ' + r.status); return typeof r.data === 'string' ? JSON.parse(r.data) : r.data; }
+    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+  }
+  /** cari semua objek bersarang yang memenuhi syarat */
+  function telusur(x, fn, out, kunci) {
+    if (x && typeof x === 'object') { if (!Array.isArray(x) && fn(x)) out.push([kunci, x]); Object.keys(x).forEach((k) => telusur(x[k], fn, out, k)); }
+    return out;
+  }
+  const jam = (v) => { const m = /(\d{1,2})[:.](\d{2})/.exec(String(v || '')); return m ? String(m[1]).padStart(2, '0') + ':' + m[2] : ''; };
+  function tglDari(kunci, o) {
+    const cand = [kunci].concat(Object.keys(o).map((k) => o[k]));
+    for (const c of cand) {
+      const s = String(c || ''); let m = /(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return m[0];
+      m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(s); if (m) return m[3] + '-' + m[2] + '-' + m[1];
+    }
+    return '';
+  }
+  async function idKota(kunci) {
+    cache.id = cache.id || {}; if (cache.id[kunci]) return cache.id[kunci];
+    const nama = NAMA_API[kunci] || KOTA[kunci][0].toLowerCase();
+    const j = await ambil(API + '/kabkota/cari/' + encodeURIComponent(nama));
+    const hit = telusur(j, (o) => o.id !== undefined && typeof o.lokasi === 'string', [], '').map((p) => p[1]);
+    if (!hit.length) throw new Error('kota tidak ditemukan');
+    const mau = nama.toLowerCase();
+    const pilih = hit.find((o) => o.lokasi.toLowerCase() === 'kota ' + mau) || hit.find((o) => o.lokasi.toLowerCase().indexOf('kota ' + mau) >= 0) || hit.find((o) => o.lokasi.toLowerCase().indexOf(mau) >= 0) || hit[0];
+    cache.id[kunci] = String(pilih.id); simpan(); return cache.id[kunci];
+  }
+  /** ambil jadwal sebulan lalu simpan. true bila ada data baru. */
+  async function bulan(kunci, ym) {
+    const id = await idKota(kunci);
+    const j = await ambil(API + '/jadwal/' + id + '/' + ym + '?tz=Asia/Jakarta');
+    const baris = telusur(j, (o) => o.subuh !== undefined && o.maghrib !== undefined && o.isya !== undefined, [], '');
+    cache.j = cache.j || {}; cache.j[kunci] = cache.j[kunci] || {}; let n = 0;
+    baris.forEach(([k, o]) => {
+      const t = tglDari(k, o); if (!t) return;
+      const w = { subuh: jam(o.subuh), dzuhur: jam(o.dzuhur), ashar: jam(o.ashar), maghrib: jam(o.maghrib), isya: jam(o.isya) };
+      if (Object.keys(w).every((x) => w[x])) { cache.j[kunci][t] = w; n++; }
+    });
+    return n;
+  }
+  /** perbarui bulan ini + bulan depan; hapus data lama. Mengembalikan jumlah hari tersimpan. */
+  async function sinkron(kunci, hariIni) {
+    const [y, m] = hariIni.split('-').map(Number); const ym = (yy, mm) => yy + '-' + String(mm).padStart(2, '0');
+    const dep = m === 12 ? ym(y + 1, 1) : ym(y, m + 1);
+    let n = await bulan(kunci, ym(y, m)); try { n += await bulan(kunci, dep); } catch (e) { /* bulan depan belum tersedia */ }
+    Object.keys(cache.j[kunci] || {}).forEach((t) => { if (t < hariIni) delete cache.j[kunci][t]; });
+    cache.upd = cache.upd || {}; cache.upd[kunci] = Date.now(); simpan(); return n;
+  }
+  const resmi = (tgl, kunci) => (cache.j && cache.j[kunci] && cache.j[kunci][tgl]) || null;
+  const waktu = (tgl, kunci) => resmi(tgl, kunci) || hitung(tgl, kunci);
+  const status = (tgl, kunci) => (resmi(tgl, kunci) ? 'kemenag' : 'hitung');
+  const terakhir = (kunci) => (cache.upd && cache.upd[kunci]) || 0;
+  window.Sholat = { KOTA, NAMA, hitung, epoch, waktu, status, sinkron, terakhir };
 }());

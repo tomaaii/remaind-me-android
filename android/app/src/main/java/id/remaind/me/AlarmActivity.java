@@ -23,7 +23,9 @@ import androidx.core.content.ContextCompat;
 public class AlarmActivity extends Activity {
     private TextView judulView;
     private TextView isiView;
-    private Button tombolUtama;
+    private Button tombolUtama, tombolTunda;
+    private TextView chipView;
+    private boolean sholatMode = false;
     private String idAktif = "";
     private boolean suara = true;
     private BroadcastReceiver penerima;
@@ -61,6 +63,7 @@ public class AlarmActivity extends Activity {
         root.addView(atas, new LinearLayout.LayoutParams(1, 0, 1f));
 
         TextView chip = new TextView(this);
+        chipView = chip;
         chip.setText("PENGINGAT");
         chip.setTextColor(t.teks);
         chip.setTextSize(12);
@@ -104,7 +107,8 @@ public class AlarmActivity extends Activity {
 
         tombolUtama = tombol("Matikan", t.tb1, t.teks, v -> kirim(AlarmService.AKSI_STOP));
         root.addView(tombolUtama);
-        root.addView(tombol("Tunda 10 menit", t.tb2, t.teks, v -> kirim(AlarmService.AKSI_TUNDA)));
+        tombolTunda = tombol("Tunda 10 menit", t.tb2, t.teks, v -> kirim(AlarmService.AKSI_TUNDA));
+        root.addView(tombolTunda);
         setContentView(root);
         tampil(getIntent());
 
@@ -121,6 +125,30 @@ public class AlarmActivity extends Activity {
         IntentFilter f = new IntentFilter(AlarmService.SIARAN_BERHENTI);
         f.addAction(AlarmService.SIARAN_SENYAP);
         ContextCompat.registerReceiver(this, penerima, f, ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
+
+    /** Tampilan khusus waktu sholat (hijau, tanpa tombol tunda) atau kembali ke tema pengingat. */
+    private void gayaSholat(boolean sh) {
+        sholatMode = sh;
+        AlarmTema t = AlarmTema.muat(this);
+        int a = t.bgA, b2 = t.bgB, tk = t.teks, b1 = t.tb1;
+        boolean grad = t.gradasi;
+        if (sh) { a = 0xFF0B6B4F; b2 = 0xFF063D2E; tk = 0xFFFFFFFF; b1 = 0xFFFFD23F; grad = true; }
+        View root = (View) judulView.getParent();
+        if (grad) root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{a, b2}));
+        else root.setBackgroundColor(a);
+        try { getWindow().setStatusBarColor(a); getWindow().setNavigationBarColor(grad ? b2 : a); } catch (Exception ignored) { }
+        chipView.setText(sh ? "WAKTU SHOLAT" : "PENGINGAT");
+        chipView.setTextColor(tk);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0x00000000); g.setStroke(dp(2), tk); g.setCornerRadius(dp(99));
+        chipView.setBackground(g);
+        judulView.setTextColor(tk); isiView.setTextColor(tk);
+        judulView.setTextSize(sh ? 40 : 28); isiView.setTextSize(sh ? 22 : 18);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(b1); bg.setStroke(dp(3), tk); bg.setCornerRadius(dp(20));
+        tombolUtama.setBackground(bg); tombolUtama.setTextColor(AlarmTema.kontras(b1));
+        tombolTunda.setVisibility(sh ? View.GONE : View.VISIBLE);
     }
 
     private Button tombol(String teks, int warna, int garisWarna, View.OnClickListener klik) {
@@ -161,6 +189,8 @@ public class AlarmActivity extends Activity {
         judulView.setText(j == null ? "Pengingat" : j);
         isiView.setText(s == null ? "" : s);
         tombolUtama.setText(suara ? "Matikan" : "Selesai");
+        boolean sh = idAktif.startsWith("sholat-");
+        if (sh != sholatMode || sh) gayaSholat(sh);
     }
 
     @Override
