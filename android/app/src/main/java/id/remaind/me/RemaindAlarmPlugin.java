@@ -49,12 +49,48 @@ public class RemaindAlarmPlugin extends Plugin {
                 }
             }
             int jumlah = AlarmScheduler.sinkron(getContext(), bersih);
+            RemaindWidget.perbaruiSemua(getContext());
             JSObject r = new JSObject();
             r.put("jumlah", jumlah);
             call.resolve(r);
         } catch (Exception e) {
             call.reject(String.valueOf(e.getMessage()));
         }
+    }
+
+    /** Status widget layar utama: berapa yang terpasang dan apakah peluncur HP mendukung pemasangan langsung. */
+    @PluginMethod
+    public void statusWidget(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("terpasang", RemaindWidget.jumlahTerpasang(getContext()));
+        boolean dukung = false;
+        try {
+            dukung = android.os.Build.VERSION.SDK_INT >= 26
+                    && android.appwidget.AppWidgetManager.getInstance(getContext()).isRequestPinAppWidgetSupported();
+        } catch (Exception ignore) {
+            dukung = false;
+        }
+        r.put("dukung", dukung);
+        call.resolve(r);
+    }
+
+    /** Meminta HP menaruh widget di layar utama (pengguna tinggal menyetujui). */
+    @PluginMethod
+    public void pasangWidget(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean diminta = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(getContext());
+                if (m.isRequestPinAppWidgetSupported()) {
+                    diminta = m.requestPinAppWidget(new android.content.ComponentName(getContext(), RemaindWidget.class), null, null);
+                }
+            }
+        } catch (Exception ignore) {
+            diminta = false;
+        }
+        r.put("diminta", diminta);
+        call.resolve(r);
     }
 
     /** Alarm uji yang berbunyi 5 detik lagi. */

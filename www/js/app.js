@@ -23,10 +23,10 @@
     { n: 'Magenta', a: '#EC5AA6', b: '#FFD23F', c: '#B9A7FF' },
     { n: 'Jingga',  a: '#FB8C2E', b: '#FDE047', c: '#7DD3FC' }
   ];
-  const ORDER = ['hari', 'form', 'kal', 'set', 'alarm', 'warna', 'tema'];
-  const GRUP_SET = ['set', 'alarm', 'warna', 'tema'];
+  const ORDER = ['hari', 'form', 'kal', 'set', 'alarm', 'widget', 'warna', 'tema'];
+  const GRUP_SET = ['set', 'alarm', 'widget', 'warna', 'tema'];
   const POS_NAV = { hari: '16.667%', form: '50%', kal: '83.333%' };
-  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', form: 'Pengingat baru', alarm: 'Alarm', warna: 'Warna alarm', tema: 'Tampilan' };
+  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', form: 'Pengingat baru', alarm: 'Alarm', widget: 'Widget', warna: 'Warna alarm', tema: 'Tampilan' };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -511,6 +511,24 @@
       }).catch((e) => { toast('Alarm gagal dijadwalkan: ' + ((e && e.message) || 'izin ditolak'), true); });
     }, 600);
   }
+  async function renderWidgetStatus() {
+    if (!NATIVE) return;
+    const el = $('#widgetStat'), cara = $('#widgetCara'); if (!el) return;
+    try {
+      const s = await Alarm.statusWidget();
+      el.textContent = s.terpasang > 0 ? `Widget terpasang di layar utama: ${s.terpasang}.` : 'Belum ada widget di layar utama.';
+      cara.hidden = !!s.dukung && s.terpasang === 0 ? true : false;
+    } catch (e) { el.textContent = ''; cara.hidden = false; }
+  }
+  async function pasangWidget() {
+    try {
+      const r = await Alarm.pasangWidget();
+      if (r.diminta) toast('Ikuti petunjuk di layar HP untuk menaruh widget.');
+      else { $('#widgetCara').hidden = false; toast('HP ini belum mendukung pemasangan otomatis. Ikuti cara manual di bawah.', true); }
+    } catch (e) { $('#widgetCara').hidden = false; toast('Tidak bisa memasang widget otomatis. Ikuti cara manual.', true); }
+    setTimeout(renderWidgetStatus, 2500);
+  }
+
   async function renderAlarmStatus() {
     if (!NATIVE) return;
     renderNada();
@@ -700,6 +718,7 @@
     judulHeader();
     if (v === 'kal') renderKal();
     if (v === 'alarm') renderAlarmStatus();
+    if (v === 'widget') renderWidgetStatus();
     if (v === 'warna') renderWarna();
     if (v === 'tema') { renderTema(); renderInstall(); }
   }
@@ -714,6 +733,7 @@
         : S.screen === 'set' ? 'Atur aplikasi'
           : S.screen === 'form' ? 'Waktu dan pop-up'
             : S.screen === 'alarm' ? 'Nada, izin, dan uji'
+              : S.screen === 'widget' ? 'Pengingat di layar utama'
               : S.screen === 'warna' ? 'Layar penuh dan pop-up' : 'Mode dan warna aplikasi';
     const t = $('#title'), st = $('#subtitle');
     if (t.textContent !== judul || st.textContent !== sub) {
@@ -761,6 +781,7 @@
       case 'install': pasang(); break;
       case 'conn': simpanConn(); break;
       case 'menu': go(GRUP_SET.includes(S.screen) ? (S.balik || 'hari') : 'set'); break;
+      case 'widgetPasang': pasangWidget(); break;
       case 'alarmUji': case 'alarmUjiSenyap': case 'alarmIzin': case 'alarmPeng': aksiAlarm(a, el); break;
       case 'sd': S.sd = v; renderList(); break;
       case 'atPreset': S.at = Object.assign({}, AT_PRESET[Number(v)][1]); renderWarna(); simpanAt(); break;

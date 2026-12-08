@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat;
 public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent in) {
+        RemaindWidget.perbaruiSemua(c);
         String id = in.getStringExtra("id");
         String judul = in.getStringExtra("judul");
         String isi = in.getStringExtra("isi");

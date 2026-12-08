@@ -59,7 +59,7 @@ Pengaturan → Aplikasi → Kelola aplikasi → **Remaind ME**:
 
 Lalu di layar aplikasi terbaru, tekan lama kartu Remaind ME dan pilih **Kunci** (ikon gembok). Atur volume alarm di Pengaturan → Suara dan getaran → Volume → Alarm.
 
-## Cara memakai alarm (versi 1.6)
+## Cara memakai alarm (versi 1.7)
 Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, ditambah pop-up sebelum mulai sesuai pilihan **Pop-up pengingat sebelum mulai** (H-1 hari, 1 jam, 30 menit, 10 menit, Tepat waktu).
 
 - **Suara alarm** (saklar di form): hidup = berbunyi di volume alarm HP. Mati = pop-up layar penuh tetap muncul tanpa suara.
@@ -67,6 +67,13 @@ Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, dit
 - Acara berulang dijadwalkan 14 hari ke depan dan diperbarui setiap aplikasi dibuka. Buka aplikasi minimal seminggu sekali.
 - Acara yang dicentang selesai tidak berbunyi lagi.
 - Pengaturan suara per acara tersimpan di HP ini saja.
+
+## Widget layar utama
+Garis tiga (kanan atas) → **Widget layar utama** → **Tambahkan widget ke layar utama**, lalu setujui permintaan dari HP. Widget menampilkan **tiga pengingat berikutnya** (hari, jam, kategori). Ketuk widget atau tombol + untuk membuka aplikasi. Isinya diperbarui saat kamu menyimpan pengingat, saat alarm berbunyi, dan setiap 30 menit.
+
+Kalau HP tidak menampilkan permintaan (beberapa peluncur layar utama tidak mendukung), pasang manual: tekan lama area kosong di layar utama → **Widget** → **Remaind ME** → tarik ke layar utama. Ukuran bisa diubah dengan menahan lalu menggeser pegangannya.
+
+Catatan: widget hanya memuat pengingat yang sudah dijadwalkan alarm (14 hari ke depan). Pada HP Xiaomi, bila widget tidak berubah, izinkan aplikasi berjalan di latar belakang (Hemat baterai → Tanpa batasan).
 
 ## Memilih tanggal dan jam
 Tanggal mulai dipilih dari **kalender kecil** yang sama dengan menu Kalender. **Pekan dimulai hari Minggu (MG, SN, SL, RB, KM, JM, SB). Hari Minggu dan libur nasional tampil dengan angka merah** (juga di menu Kalender); nama hari libur muncul di bawah kalender. Data libur memakai SKB 3 Menteri tahun **2026 dan 2027**; cuti bersama tidak dimerahkan tetapi namanya ditampilkan. Untuk tahun lain, hanya hari Minggu yang merah. Bila pemerintah mengubah atau menambah libur, edit berkas `js/libur.js`.
