@@ -113,3 +113,10 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 | Alarm tidak bunyi setelah beberapa jam | Hemat baterai belum "Tanpa batasan" atau Mulai otomatis mati. |
 | Setelah restart tidak berbunyi | Buka aplikasi sekali setelah restart. Alarm biasanya dipasang ulang otomatis. |
 | Data kosong setelah update | APK lama dan baru harus berasal dari repo ini; jangan campur dengan APK dari tempat lain. |
+
+## Pengingat waktu sholat (v1.9)
+- Menu ⚙ Pengaturan → **Waktu sholat**. Default **tampil** (bisa dimatikan).
+- Jadwal 5 waktu (Subuh, Dzuhur, Ashar, Maghrib, Isya) muncul sebagai kartu di Hari ini dan Kalender.
+- Pilih kota (28 kota Indonesia, WIB/WITA/WIT). Tidak memakai GPS.
+- Saklar **Bunyi pengingat**: alarm/pop-up berbunyi tepat waktu sholat (hanya di APK), juga tampil di widget.
+- Dihitung offline dengan metode Kemenag; perkiraan, selisih ±1–3 menit dari jadwal resmi. Dijadwalkan 7 hari ke depan, diperbarui tiap aplikasi dibuka.

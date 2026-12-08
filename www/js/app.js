@@ -23,10 +23,10 @@
     { n: 'Magenta', a: '#EC5AA6', b: '#FFD23F', c: '#B9A7FF' },
     { n: 'Jingga',  a: '#FB8C2E', b: '#FDE047', c: '#7DD3FC' }
   ];
-  const ORDER = ['hari', 'form', 'kal', 'set', 'alarm', 'widget', 'warna', 'tema'];
-  const GRUP_SET = ['set', 'alarm', 'widget', 'warna', 'tema'];
+  const ORDER = ['hari', 'form', 'kal', 'set', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
+  const GRUP_SET = ['set', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
   const POS_NAV = { hari: '16.667%', form: '50%', kal: '83.333%' };
-  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', form: 'Pengingat baru', alarm: 'Alarm', widget: 'Widget', warna: 'Warna alarm', tema: 'Tampilan' };
+  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', form: 'Pengingat baru', alarm: 'Alarm', widget: 'Widget', sholat: 'Waktu sholat', warna: 'Warna alarm', tema: 'Tampilan' };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -252,9 +252,9 @@
         mendatang: ['Belum ada jadwal mendatang', 'Pengingat yang dijadwalkan nanti akan muncul di sini.'],
         semua: ['Belum ada pengingat', 'Mulai dengan menekan Tambah di menu bawah.']
       }[S.tab];
-      $('#list').innerHTML = `<div class="empty"><b>${msg[0]}</b>${msg[1]}</div>`;
+      $('#list').innerHTML = (S.tab === 'hari' ? sholatHtml(S.sd) : '') + `<div class="empty"><b>${msg[0]}</b>${msg[1]}</div>`;
     } else {
-      $('#list').innerHTML = items.map((i, n) => kartuHtml(i, S.tab, n)).join('');
+      $('#list').innerHTML = (S.tab === 'hari' ? sholatHtml(S.sd) : '') + items.map((i, n) => kartuHtml(i, S.tab, n)).join('');
     }
     renderKal();
     jadwalAlarm();
@@ -474,6 +474,32 @@
   S.suara = load('rm_suara', {});
   S.nadaT = load('rm_nadat', {});
 
+  // ---------- waktu sholat ----------
+  S.sh = Object.assign({ on: true, suara: true, kota: 'jakarta' }, load('rm_sholat', {}));
+  if (!Sholat.KOTA[S.sh.kota]) S.sh.kota = 'jakarta';
+  const simpanSh = () => save('rm_sholat', S.sh);
+  function sholatHtml(tgl) {
+    if (!S.sh.on) return '';
+    const w = Sholat.hitung(tgl, S.sh.kota), now = Date.now(), hariIniTgl = tgl === hariIni();
+    const nextIdx = hariIniTgl ? Sholat.NAMA.findIndex(([k]) => Sholat.epoch(tgl, w[k], S.sh.kota) > now) : -1;
+    const sel = Sholat.NAMA.map(([k, n], i) => {
+      const cls = ['sh-c', i === nextIdx ? 'next' : '', hariIniTgl && (nextIdx === -1 || i < nextIdx) ? 'lewat' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}"><span>${n}</span><b>${w[k]}</b></div>`;
+    }).join('');
+    const zona = Sholat.KOTA[S.sh.kota][3] === 7 ? 'WIB' : Sholat.KOTA[S.sh.kota][3] === 8 ? 'WITA' : 'WIT';
+    return `<div class="sholat-card" aria-label="Waktu sholat"><div class="sh-top"><b>Waktu sholat</b><small>${esc(Sholat.KOTA[S.sh.kota][0])} · ${zona}</small></div><div class="sh-row">${sel}</div></div>`;
+  }
+  function renderSholatSet() {
+    const k = $('#sh-kota'); if (!k) return;
+    if (!k.options.length) k.innerHTML = Object.keys(Sholat.KOTA).map((id) => `<option value="${id}">${Sholat.KOTA[id][0]}</option>`).join('');
+    k.value = S.sh.kota; $('#sh-on').checked = S.sh.on; $('#sh-suara').checked = S.sh.suara;
+    $('#shPrev').innerHTML = (() => { const on = S.sh.on; S.sh.on = true; const h = sholatHtml(hariIni()); S.sh.on = on; return h; })();
+  }
+  function ubahSholat() {
+    S.sh.on = $('#sh-on').checked; S.sh.suara = $('#sh-suara').checked; S.sh.kota = $('#sh-kota').value; simpanSh();
+    renderSholatSet(); renderList();
+  }
+
   function hitungAlarm() {
     const out = [], now = Date.now(), hari = hariIni();
     S.tugas.forEach((t) => {
@@ -488,6 +514,15 @@
         });
       }
     });
+    if (S.sh.on) {
+      for (let i = 0; i <= 7; i++) {
+        const d = addDays(hari, i), w = Sholat.hitung(d, S.sh.kota);
+        Sholat.NAMA.forEach(([k, n]) => {
+          const at = Sholat.epoch(d, w[k], S.sh.kota);
+          if (at > now + 3000) out.push({ id: 'sholat-' + k + '|' + d + '|0', at, suara: S.sh.suara, nada: '', judul: 'Waktu sholat ' + n, isi: w[k] + ' · ' + Sholat.KOTA[S.sh.kota][0] });
+        });
+      }
+    }
     return out.sort((a, b) => a.at - b.at).slice(0, 200);
   }
   S.nada = load('rm_nada', 'bawaan');
@@ -613,9 +648,9 @@
   function renderKalList() {
     const sel = S.cal.sel, list = acaraPada(sel), selesai = list.filter((t) => t.doneKey === sel).length;
     $('#kalHead').innerHTML = `<div><div class="kal-date">${esc(fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' }))}</div><div class="kal-count">${infoLibur(sel)}${list.length ? `${selesai} dari ${list.length} selesai` : 'Tidak ada acara'}</div></div><button type="button" class="kal-add" data-act="kalAdd">+ Tambah</button>`;
-    $('#kalList').innerHTML = list.length
+    $('#kalList').innerHTML = sholatHtml(sel) + (list.length
       ? list.map((t, i) => kartuHtml({ t, key: sel, late: false }, 'hari', i)).join('')
-      : '<div class="empty"><b>Tidak ada acara</b>Tekan Tambah untuk membuat acara di tanggal ini.</div>';
+      : '<div class="empty"><b>Tidak ada acara</b>Tekan Tambah untuk membuat acara di tanggal ini.</div>');
   }
 
   function renderKal(dir) {
@@ -719,6 +754,7 @@
     if (v === 'kal') renderKal();
     if (v === 'alarm') renderAlarmStatus();
     if (v === 'widget') renderWidgetStatus();
+    if (v === 'sholat') renderSholatSet();
     if (v === 'warna') renderWarna();
     if (v === 'tema') { renderTema(); renderInstall(); }
   }
@@ -734,6 +770,7 @@
           : S.screen === 'form' ? 'Waktu dan pop-up'
             : S.screen === 'alarm' ? 'Nada, izin, dan uji'
               : S.screen === 'widget' ? 'Pengingat di layar utama'
+              : S.screen === 'sholat' ? 'Jadwal 5 waktu'
               : S.screen === 'warna' ? 'Layar penuh dan pop-up' : 'Mode dan warna aplikasi';
     const t = $('#title'), st = $('#subtitle');
     if (t.textContent !== judul || st.textContent !== sub) {
@@ -803,6 +840,7 @@
   });
 
   $('#formTugas').addEventListener('submit', simpanForm);
+  $('#scr-sholat').addEventListener('change', ubahSholat);
   $('#scr-warna').addEventListener('input', (e) => { const k = e.target && e.target.dataset && e.target.dataset.at; if (k && HEX.test(e.target.value)) { S.at[k] = e.target.value; simpanAt(); } });
   $('#w-title').addEventListener('input', (e) => { S.set.wTitle = e.target.value; simpanSet(); });
   $('#w-msg').addEventListener('input', (e) => { S.set.wMsg = e.target.value; simpanSet(); });

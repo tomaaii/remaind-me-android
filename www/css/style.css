@@ -303,3 +303,14 @@ html.is-native #warnaBox{display:flex}
 
 .about .small{font-size:12px}
 .w-credit{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;font-weight:600;opacity:.75;margin:0}
+
+/* ===== kartu waktu sholat ===== */
+select{width:100%;min-height:48px;border:3px solid var(--bd);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:0 12px}
+.sholat-card{background:var(--card);border:3px solid var(--bd);border-radius:18px;padding:10px 10px 12px;box-shadow:4px 4px 0 var(--sh);margin-bottom:14px}
+.sh-top{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 8px}
+.sh-top b{font-size:15px}.sh-top small{font-size:12px;color:var(--sub);font-weight:600}
+.sh-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sh-c{border:2.5px solid var(--bd);border-radius:12px;padding:6px 0;text-align:center;background:var(--bg);display:flex;flex-direction:column;gap:2px}
+.sh-c span{font-size:11px;font-weight:600;color:var(--sub)}.sh-c b{font-size:15px;font-variant-numeric:tabular-nums}
+.sh-c.next{background:var(--b);color:#111}.sh-c.next span{color:#111}
+.sh-c.lewat{opacity:.55}

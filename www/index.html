@@ -91,6 +91,7 @@
     <section id="scr-set" class="screen" aria-label="Pengaturan">
       <div class="card-box set-list">
         <button type="button" class="set-row" data-act="go" data-v="alarm"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/></svg></span><span class="set-tx"><b>Alarm dan nada</b><small>Nada, izin, uji alarm</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="set-row" data-act="go" data-v="sholat"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 1 0 8 9 6.5 6.5 0 0 1-8-9z"/></svg></span><span class="set-tx"><b>Waktu sholat</b><small>Tampilkan jadwal 5 waktu dan pengingat</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <button type="button" class="set-row" data-act="go" data-v="widget"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg></span><span class="set-tx"><b>Widget layar utama</b><small>Pengingat berikutnya di layar HP</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <button type="button" class="set-row" data-act="go" data-v="warna"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 17h6"/></svg></span><span class="set-tx"><b>Warna layar alarm</b><small>Latar, tulisan, tombol, pop-up</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <button type="button" class="set-row" data-act="go" data-v="tema"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/></svg></span><span class="set-tx"><b>Tampilan dan sambungan</b><small>Mode, warna aplikasi, teks sambutan, server</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -119,6 +120,22 @@
         <button type="button" class="btn-sec" data-act="alarmPeng" data-v="layarPenuh">Izin layar penuh</button>
         <button type="button" class="btn-sec" data-act="alarmPeng" data-v="baterai">Bebaskan dari hemat baterai</button>
         <button type="button" class="btn-ghost" data-act="alarmPeng" data-v="aplikasi">Buka info aplikasi</button>
+      </div>
+    </section>
+
+    <!-- ===== WAKTU SHOLAT ===== -->
+    <section id="scr-sholat" class="screen" aria-label="Waktu sholat">
+      <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
+      <div class="card-box">
+        <b>Pengingat waktu sholat</b>
+        <p class="muted">Jadwal Subuh, Dzuhur, Ashar, Maghrib, dan Isya dihitung di HP (tanpa internet) menurut kota yang dipilih.</p>
+        <div class="switch-row"><div><b>Tampilkan waktu sholat</b><span>Kartu jadwal di Hari ini dan Kalender, plus pengingat saat masuk waktu</span></div>
+          <label class="switch"><input id="sh-on" type="checkbox" role="switch" aria-label="Tampilkan waktu sholat"><i></i></label></div>
+        <div class="switch-row only-native"><div><b>Bunyikan alarm saat masuk waktu</b><span>Bila mati, hanya pop-up tanpa suara</span></div>
+          <label class="switch"><input id="sh-suara" type="checkbox" role="switch" aria-label="Bunyikan alarm saat masuk waktu"><i></i></label></div>
+        <div class="field"><label for="sh-kota">Kota</label><select id="sh-kota"></select></div>
+        <div id="shPrev"></div>
+        <p class="muted small">Perkiraan menurut metode Kemenag RI (Subuh 20&deg;, Isya 18&deg;, ihtiyath 2 menit). Bisa selisih 1 sampai 3 menit dari jadwal masjid setempat.</p>
       </div>
     </section>
 
@@ -244,6 +261,7 @@
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/libur.js"></script>
+<script src="js/sholat.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
