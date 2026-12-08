@@ -1,5 +1,7 @@
 # Panduan: Remaind ME versi Android (alarm asli)
 
+> Hak cipta (c) 2026 Tomaaii. Aplikasi ini dibuat hanya oleh Tomaaii.
+
 Versi ini sama dengan aplikasi web Anda, tetapi dibungkus menjadi aplikasi Android (APK) supaya bisa memasang **alarm asli**: berbunyi di **volume alarm**, tampil di layar kunci, dan tetap jalan walau aplikasi ditutup atau HP restart.
 
 APK dibangun otomatis oleh GitHub (gratis). Anda tidak perlu Android Studio.
@@ -59,7 +61,7 @@ Pengaturan → Aplikasi → Kelola aplikasi → **Remaind ME**:
 
 Lalu di layar aplikasi terbaru, tekan lama kartu Remaind ME dan pilih **Kunci** (ikon gembok). Atur volume alarm di Pengaturan → Suara dan getaran → Volume → Alarm.
 
-## Cara memakai alarm (versi 1.7)
+## Cara memakai alarm (versi 1.8)
 Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, ditambah pop-up sebelum mulai sesuai pilihan **Pop-up pengingat sebelum mulai** (H-1 hari, 1 jam, 30 menit, 10 menit, Tepat waktu).
 
 - **Suara alarm** (saklar di form): hidup = berbunyi di volume alarm HP. Mati = pop-up layar penuh tetap muncul tanpa suara.
@@ -72,6 +74,8 @@ Setiap pengingat otomatis memunculkan **pop-up layar penuh** pada jam acara, dit
 Garis tiga (kanan atas) → **Widget layar utama** → **Tambahkan widget ke layar utama**, lalu setujui permintaan dari HP. Widget menampilkan **tiga pengingat berikutnya** (hari, jam, kategori). Ketuk widget atau tombol + untuk membuka aplikasi. Isinya diperbarui saat kamu menyimpan pengingat, saat alarm berbunyi, dan setiap 30 menit.
 
 Kalau HP tidak menampilkan permintaan (beberapa peluncur layar utama tidak mendukung), pasang manual: tekan lama area kosong di layar utama → **Widget** → **Remaind ME** → tarik ke layar utama. Ukuran bisa diubah dengan menahan lalu menggeser pegangannya.
+
+Jika muncul "Tidak dapat menambahkan widget", pastikan memakai versi 1.8 atau lebih baru (perbaikan tampilan widget).
 
 Catatan: widget hanya memuat pengingat yang sudah dijadwalkan alarm (14 hari ke depan). Pada HP Xiaomi, bila widget tidak berubah, izinkan aplikasi berjalan di latar belakang (Hemat baterai → Tanpa batasan).
 
