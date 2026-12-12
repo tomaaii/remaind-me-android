@@ -127,3 +127,13 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 - Di Pengaturan → Waktu sholat, tiap waktu (Subuh–Isya) punya pilihan nada sendiri; ketuk untuk mendengar contoh.
 - Tombol **Back**: dari halaman mana pun kembali ke halaman awal; di halaman awal keluar dari aplikasi.
 - Catatan: pada Android tertentu, pop-up layar penuh saat HP sedang dipakai tampil sebagai notifikasi besar di atas; izinkan "Notifikasi layar penuh" bila diminta.
+
+## Baca Al-Qur'an (v1.11)
+- Menu ⚙ Pengaturan → **Al-Qur'an**. Isi: teks Arab Utsmani + terjemahan Indonesia Kemenag RI, tersimpan di HP (tanpa internet).
+- Tab **Surat** (114 surat, pencarian nama/nomor/kata terjemahan), **Juz** (30 juz), **Penanda** (ayat yang ditandai).
+- Kartu **Lanjutkan membaca** tersimpan otomatis dari posisi terakhir.
+- Saat membaca: tombol **A− / A+** atau **cubit dua jari** untuk zoom huruf; tombol **Terjemahan** untuk menampilkan/menyembunyikan terjemahan; ikon penanda di samping nomor ayat.
+- Tombol **Buat pengingat baca Al-Qur'an** membuka form pengingat dengan judul terisi.
+- Tombol Back: dari bacaan kembali ke daftar surat, lalu ke halaman awal.
+- Warna tajwid belum ada (menyusul).
+- Sumber: quran-json (CC BY-SA 4.0), font Scheherazade New (SIL OFL).

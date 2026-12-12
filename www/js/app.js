@@ -23,10 +23,10 @@
     { n: 'Magenta', a: '#EC5AA6', b: '#FFD23F', c: '#B9A7FF' },
     { n: 'Jingga',  a: '#FB8C2E', b: '#FDE047', c: '#7DD3FC' }
   ];
-  const ORDER = ['hari', 'form', 'kal', 'set', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
-  const GRUP_SET = ['set', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
+  const ORDER = ['hari', 'form', 'kal', 'set', 'quran', 'baca', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
+  const GRUP_SET = ['set', 'quran', 'baca', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
   const POS_NAV = { hari: '16.667%', form: '50%', kal: '83.333%' };
-  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', form: 'Pengingat baru', alarm: 'Alarm', widget: 'Widget', sholat: 'Waktu sholat', warna: 'Warna alarm', tema: 'Tampilan' };
+  const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', quran: 'Al-Qur\'an', baca: 'Al-Qur\'an', form: 'Pengingat baru', alarm: 'Alarm', widget: 'Widget', sholat: 'Waktu sholat', warna: 'Warna alarm', tema: 'Tampilan' };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -350,13 +350,14 @@
     $('#btnSimpan').textContent = F.id ? 'Simpan perubahan' : 'Simpan pengingat';
   }
 
-  function bukaForm(id, tgl) {
+  function bukaForm(id, tgl, judulAwal) {
     const t = id ? cari(id) : null;
     if (S.screen !== 'form') S.from = S.screen;
     S.editId = t ? t.id : null;
     S.F = t ? { id: t.id, judul: t.judul, kategori: t.kategori, tanggal: t.tanggal, jam: t.jam, remind: t.remind.slice(), ulang: t.ulang, zoom: t.zoom, butuhFoto: false, suara: S.suara[t.id] !== false, nada: S.nadaT[t.id] || '' } : defaultForm();
     if (!t && tgl) { S.F.tanggal = tgl; if (tgl !== hariIni()) S.F.jam = '09:00'; }
     else if (!t && S.screen === 'hari' && S.sd > hariIni()) { S.F.tanggal = S.sd; S.F.jam = '09:00'; }
+    if (!t && judulAwal) S.F.judul = judulAwal;
     isiForm();
     go('form');
   }
@@ -754,6 +755,7 @@
   let dariBack = false, abaikanPop = false;
   window.addEventListener('popstate', () => {
     if (abaikanPop) { abaikanPop = false; return; }
+    if (S.screen === 'baca') { dariBack = true; try { go('quran'); } finally { dariBack = false; } history.pushState({ rm: 1 }, ''); return; }
     if (S.screen !== 'hari') { dariBack = true; try { go('hari'); } finally { dariBack = false; } }
   });
   function go(v) {
@@ -780,6 +782,7 @@
     if (v === 'alarm') renderAlarmStatus();
     if (v === 'widget') renderWidgetStatus();
     if (v === 'sholat') renderSholatSet();
+    if (v === 'quran' && window.Quran) Quran.tampilDaftar();
     if (v === 'warna') renderWarna();
     if (v === 'tema') { renderTema(); renderInstall(); }
   }
@@ -795,6 +798,7 @@
           : S.screen === 'form' ? 'Waktu dan pop-up'
             : S.screen === 'alarm' ? 'Nada, izin, dan uji'
               : S.screen === 'widget' ? 'Pengingat di layar utama'
+              : S.screen === 'quran' ? 'Baca dan tandai' : S.screen === 'baca' ? 'Cubit untuk zoom'
               : S.screen === 'sholat' ? 'Jadwal 5 waktu'
               : S.screen === 'warna' ? 'Layar penuh dan pop-up' : 'Mode dan warna aplikasi';
     const t = $('#title'), st = $('#subtitle');
@@ -903,6 +907,7 @@
     window.__rmBoot = true;
   }
   init();
+  window.RM = { go, toast, bukaForm };
   sinkronSholat();
   window.addEventListener('online', () => sinkronSholat());
 })();

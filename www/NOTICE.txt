@@ -3,3 +3,6 @@ Hak cipta (c) 2026 Tomaaii. Hak cipta dilindungi.
 
 Aplikasi ini dibuat hanya oleh Tomaaii. Dilarang menyalin, menjual, atau
 menyebarkan ulang aplikasi ini (seluruh maupun sebagian) tanpa izin tertulis dari Tomaaii.
+
+Al-Qur'an: teks Arab dan terjemahan Kemenag RI dari proyek quran-json (CC BY-SA 4.0, Risan Bagja Pradana; sumber teks The Noble Qur'an Encyclopedia / quranenc.com).
+Font Scheherazade New (c) SIL International, SIL Open Font License 1.1 (fonts/LICENSE-ScheherazadeNew.txt).

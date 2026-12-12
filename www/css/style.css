@@ -318,3 +318,37 @@ select{width:100%;min-height:48px;border:3px solid var(--bd);border-radius:14px;
 .sh-nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
 .sh-nrow b{font-size:14px}
 .sh-nrow select{flex:0 0 55%;min-height:44px}
+
+/* ===== Al-Qur'an ===== */
+@font-face{font-family:'Scheherazade New';src:url(../fonts/scheherazade-new.woff2) format('woff2');font-display:swap}
+.q-ar,.ay-ar{font-family:'Scheherazade New','Noto Naskh Arabic',serif}
+.q-list{display:flex;flex-direction:column;gap:10px}
+.q-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--bd);border-radius:16px;padding:10px 12px;box-shadow:3px 3px 0 var(--sh);min-height:60px}
+.q-row:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
+.q-no{flex:none;width:38px;height:38px;border-radius:12px;border:3px solid var(--bd);background:var(--a);color:#111;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.q-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.q-nm b{font-size:15px}.q-nm small{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.q-row .q-ar{flex:none;font-size:22px;direction:rtl}
+.q-last{width:100%;text-align:left;background:var(--b);color:#111;border:3px solid var(--bd);border-radius:16px;padding:12px 14px;box-shadow:4px 4px 0 var(--sh);display:flex;flex-direction:column;gap:2px}
+.q-last small{font-size:12px;font-weight:600}.q-last b{font-size:16px}
+.q-sep{font-size:12px;font-weight:700;color:var(--sub);margin:6px 2px 0}
+.q-mark{display:flex;gap:8px;align-items:stretch}.q-mark .q-row{flex:1}
+.q-del{flex:none;width:48px;border-radius:14px;border:3px solid var(--danger);color:var(--danger);background:var(--card);font-size:24px}
+.q-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}.q-bar b{font-size:16px}
+.q-tools{display:flex;align-items:center;gap:8px;position:sticky;top:-6px;z-index:3;background:var(--bg);padding:6px 0}
+.q-uk{font-size:12px;font-weight:700;color:var(--sub);min-width:44px;text-align:center}
+.q-baca{--q-ar:34px;--q-tr:15px;touch-action:pan-y}
+.q-head{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:3px solid var(--bd);border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--sh);margin-bottom:12px;text-align:center}
+.q-big{font-size:36px}.q-head small{font-size:12px;color:var(--sub)}
+.q-bism{text-align:center;margin:6px 0 14px}
+.ay{border-bottom:2px dashed var(--mute);padding:12px 0 14px;display:flex;flex-direction:column;gap:8px}
+.ay-top{display:flex;align-items:center;justify-content:space-between}
+.ay-no{min-width:34px;height:34px;padding:0 6px;border-radius:12px;border:3px solid var(--bd);background:var(--a);color:#111;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.ay-mk{width:40px;height:40px;border-radius:12px;border:3px solid var(--bd);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}
+.ay-mk svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.ay-mk[aria-pressed="true"]{background:var(--b)}.ay-mk[aria-pressed="true"] svg{fill:#111;stroke:#111}
+.ay-ar{font-size:var(--q-ar);line-height:2.15;text-align:right;direction:rtl;margin:0;word-spacing:.05em}
+.q-bism{font-size:var(--q-ar)}
+.ay-tr{font-size:var(--q-tr);line-height:1.6;color:var(--sub);margin:0}
+.q-baca.no-tr .ay-tr{display:none}
+.q-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.q-nav .btn-sec{flex:1}
