@@ -41,7 +41,7 @@
         <div class="hero-tx"><small id="heroDate"></small><b id="heroTxt">0 tugas</b></div>
         <div class="ring" id="heroRing" style="--pct:0%"><span id="heroNum">0/0</span></div>
       </div>
-      <div id="strip" class="strip" aria-label="Pilih tanggal"></div>
+      <button type="button" id="qCard" class="q-home" data-q="lanjut" aria-label="Lanjutkan membaca Al-Qur'an"></button>
       <div class="seg" role="tablist" aria-label="Tampilan daftar">
         <button type="button" role="tab" data-act="tab" data-v="hari" aria-selected="true">Hari ini</button>
         <button type="button" role="tab" data-act="tab" data-v="mendatang" aria-selected="false">Mendatang</button>
@@ -90,7 +90,6 @@
     <!-- ===== PENGATURAN ===== -->
     <section id="scr-set" class="screen" aria-label="Pengaturan">
       <div class="card-box set-list">
-        <button type="button" class="set-row" data-act="go" data-v="quran"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 6-1.5 8 0 2-1.5 5-1.5 8 0v14c-3-1.5-6-1.5-8 0-2-1.5-5-1.5-8 0z"/><path d="M12 5v14"/></svg></span><span class="set-tx"><b>Al-Qur'an</b><small>Baca surat, terjemahan, penanda</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="set-row" data-act="go" data-v="alarm"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M5 4L3 6M19 4l2 2"/></svg></span><span class="set-tx"><b>Alarm dan nada</b><small>Nada, izin, uji alarm</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <button type="button" class="set-row" data-act="go" data-v="sholat"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 1 0 8 9 6.5 6.5 0 0 1-8-9z"/></svg></span><span class="set-tx"><b>Waktu sholat</b><small>Tampilkan jadwal 5 waktu dan pengingat</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <button type="button" class="set-row" data-act="go" data-v="widget"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg></span><span class="set-tx"><b>Widget layar utama</b><small>Pengingat berikutnya di layar HP</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -126,7 +125,6 @@
 
     <!-- ===== AL-QUR'AN ===== -->
     <section id="scr-quran" class="screen" aria-label="Al-Qur'an">
-      <button type="button" class="back" data-act="go" data-v="set">&#8249; Pengaturan</button>
       <div class="seg" role="tablist" aria-label="Tampilan Al-Qur'an">
         <button type="button" role="tab" data-q="tab" data-v="surat" aria-selected="true">Surat</button>
         <button type="button" role="tab" data-q="tab" data-v="juz" aria-selected="false">Juz</button>
@@ -135,7 +133,7 @@
       <div class="field" id="qCari"><input id="qCariIn" type="text" inputmode="search" autocomplete="off" placeholder="Cari surat, nomor, atau kata terjemahan" aria-label="Cari surat"></div>
       <div id="qIsi" class="q-list"></div>
       <button type="button" class="btn-sec" data-q="ingat">Buat pengingat baca Al-Qur'an</button>
-      <p class="muted small">Teks Arab Utsmani dan terjemahan Kemenag RI, tersimpan di HP (tanpa internet). Data: quran-json (CC BY-SA 4.0). Font: Scheherazade New (SIL OFL).</p>
+      <p class="muted small">Teks Arab Utsmani dan terjemahan Kemenag RI, tersimpan di HP (tanpa internet). Terjemahan: quran-json (CC BY-SA 4.0). Teks Arab: @quran.ws/text, tajwid: Quranpedia (CC BY 4.0). Font: Scheherazade New (SIL OFL).</p>
     </section>
 
     <section id="scr-baca" class="screen q-baca" aria-label="Baca Al-Qur'an">
@@ -148,7 +146,10 @@
         <span id="qUkuran" class="q-uk" aria-live="polite"></span>
         <button type="button" class="chip" data-q="besar" aria-label="Perbesar huruf">A+</button>
         <button type="button" class="chip" id="qTr" data-q="terjemah" aria-pressed="true">Terjemahan</button>
+        <button type="button" class="chip" id="qTj" data-q="tajwid" aria-pressed="true">Tajwid</button>
+        <button type="button" class="chip" data-q="legenda" aria-label="Keterangan warna tajwid">?</button>
       </div>
+      <div id="qLegenda" class="card-box" hidden></div>
       <div id="bacaIsi"></div>
     </section>
 
@@ -167,6 +168,7 @@
         <div class="field only-native"><label>Nada tiap waktu sholat</label><div id="shNada"></div></div>
         <button type="button" class="btn-sec" data-act="shSync" style="width:100%">Perbarui jadwal Kemenag sekarang</button>
         <p class="muted small" id="shInfo"></p>
+        <div class="field"><label for="sh-hj">Koreksi tanggal Hijriah di kalender</label><select id="sh-hj"><option value="-1">Mundur 1 hari</option><option value="0">Standar</option><option value="1">Maju 1 hari</option></select><p class="muted small">Disesuaikan bila berbeda dengan Kalender Hijriah Kemenag.</p></div>
         <p class="muted small">Perkiraan menurut metode Kemenag RI (Subuh 20&deg;, Isya 18&deg;, ihtiyath 2 menit). Bisa selisih 1 sampai 3 menit dari jadwal masjid setempat.</p>
       </div>
     </section>
@@ -251,6 +253,7 @@
     <button type="button" data-act="go" data-v="hari" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4l8 7.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Hari ini</button>
     <button type="button" class="nav-fab" data-act="go" data-v="form" aria-label="Tambah pengingat"><span class="fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Tambah</button>
     <button type="button" data-act="go" data-v="kal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Kalender</button>
+    <button type="button" data-act="go" data-v="quran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 6-1.5 8 0 2-1.5 5-1.5 8 0v14c-3-1.5-6-1.5-8 0-2-1.5-5-1.5-8 0z"/><path d="M12 5v14"/></svg>Al-Qur'an</button>
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -294,6 +297,7 @@
 <script src="js/api.js"></script>
 <script src="js/libur.js"></script>
 <script src="js/sholat.js"></script>
+<script src="js/hijri.js"></script>
 <script src="js/app.js"></script>
 <script src="js/quran.js"></script>
 </body>

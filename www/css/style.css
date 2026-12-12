@@ -352,3 +352,22 @@ select{width:100%;min-height:48px;border:3px solid var(--bd);border-radius:14px;
 .ay-tr{font-size:var(--q-tr);line-height:1.6;color:var(--sub);margin:0}
 .q-baca.no-tr .ay-tr{display:none}
 .q-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.q-nav .btn-sec{flex:1}
+
+.tj.t1{color:#2563EB}.tj.t2{color:#0F9B8E}.tj.t3{color:#4338CA}.tj.t4{color:#F97316}
+.tj.t5{color:#C026D3}.tj.t6{color:#16A34A}.tj.t7{color:#0EA5E9}.tj.t8{color:#DC2626}
+.lg{display:flex;align-items:center;gap:10px;font-size:13px}.lg small{color:var(--sub);font-size:12px}
+.lg-s{font-size:20px}.lg-s.t1{color:#2563EB}.lg-s.t2{color:#0F9B8E}.lg-s.t3{color:#4338CA}.lg-s.t4{color:#F97316}
+.lg-s.t5{color:#C026D3}.lg-s.t6{color:#16A34A}.lg-s.t7{color:#0EA5E9}.lg-s.t8{color:#DC2626}
+.q-tools{flex-wrap:wrap}.q-tools .chip{padding:0 12px}
+.q-tools{gap:6px}.q-tools .chip{padding:0 9px;font-size:13px;min-width:0}.q-uk{min-width:38px;font-size:11px}
+
+.nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.day{min-height:54px}
+.day .n{height:40px;flex-direction:column;gap:1px;line-height:1}
+.day .hj{font-style:normal;font-size:8.5px;font-weight:500;opacity:.7;line-height:1;white-space:nowrap}
+.q-home{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:var(--b);color:#111;border:3px solid var(--bd);border-radius:20px;padding:12px 14px;box-shadow:5px 5px 0 var(--sh);flex:none}
+.q-home:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--sh)}
+.q-home .qh-ic{flex:none;width:44px;height:44px;border-radius:14px;border:3px solid #111;background:#fff;display:flex;align-items:center;justify-content:center}
+.q-home .qh-ic svg{width:24px;height:24px;fill:none;stroke:#111;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.q-home .qh-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.q-home small{font-size:12px;font-weight:600}.q-home b{font-size:16px}
+.q-home .qh-ar{flex:none;font-family:'Scheherazade New','Noto Naskh Arabic',serif;font-size:24px;direction:rtl}

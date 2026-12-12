@@ -36,11 +36,11 @@ Ganti `USERNAME`. Saat diminta password, tempel **Personal Access Token** (layar
 
 ## Tahap 3. Tunggu APK dibangun
 1. Buka repository → tab **Actions** → workflow **Bangun APK** akan berjalan sendiri (sekitar 5 sampai 10 menit pertama kali).
-2. Jika centang hijau, buka tab **Releases** (kolom kanan halaman utama repo) → rilis terbaru → unduh **app-debug.apk**.
+2. Jika centang hijau, buka tab **Releases** (kolom kanan halaman utama repo) → rilis terbaru → unduh **Remind-me.apk**.
 3. Jika merah, buka run tersebut, salin baris galat paling bawah ke saya.
 
 ## Tahap 4. Pasang di HP
-1. Buka halaman Releases di HP (login GitHub jika repo Private), unduh `app-debug.apk`.
+1. Buka halaman Releases di HP (login GitHub jika repo Private), unduh `Remind-me.apk`.
 2. Ketuk file yang diunduh. Jika diminta, izinkan **Pasang aplikasi dari sumber ini** untuk Chrome atau File Manager.
 3. Jika muncul peringatan Play Protect/keamanan, pilih **Tetap pasang**. Ini normal karena aplikasi dibuat sendiri, bukan dari Play Store.
 
@@ -129,11 +129,24 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 - Catatan: pada Android tertentu, pop-up layar penuh saat HP sedang dipakai tampil sebagai notifikasi besar di atas; izinkan "Notifikasi layar penuh" bila diminta.
 
 ## Baca Al-Qur'an (v1.11)
-- Menu ⚙ Pengaturan → **Al-Qur'an**. Isi: teks Arab Utsmani + terjemahan Indonesia Kemenag RI, tersimpan di HP (tanpa internet).
+- Tab **Al-Qur'an** di menu bawah (kanan Kalender). Isi: teks Arab Utsmani + terjemahan Indonesia Kemenag RI, tersimpan di HP (tanpa internet).
 - Tab **Surat** (114 surat, pencarian nama/nomor/kata terjemahan), **Juz** (30 juz), **Penanda** (ayat yang ditandai).
 - Kartu **Lanjutkan membaca** tersimpan otomatis dari posisi terakhir.
 - Saat membaca: tombol **A− / A+** atau **cubit dua jari** untuk zoom huruf; tombol **Terjemahan** untuk menampilkan/menyembunyikan terjemahan; ikon penanda di samping nomor ayat.
 - Tombol **Buat pengingat baca Al-Qur'an** membuka form pengingat dengan judul terisi.
 - Tombol Back: dari bacaan kembali ke daftar surat, lalu ke halaman awal.
-- Warna tajwid belum ada (menyusul).
-- Sumber: quran-json (CC BY-SA 4.0), font Scheherazade New (SIL OFL).
+- **Warna tajwid** (default aktif): mad 2 / 4–5 / 6 harakat, ghunnah, ikhfa, idgham, iqlab, qalqalah. Tombol **Tajwid** untuk menyalakan/mematikan, tombol **?** untuk keterangan warna. Izhar dan tafkhim/tarqiq tidak diwarnai. Penandaan otomatis, tetap belajar bersama guru.
+- Sumber: terjemahan quran-json (CC BY-SA 4.0), teks Arab @quran.ws/text (CC BY 4.0), tajwid Quranpedia (CC BY 4.0), font Scheherazade New (SIL OFL).
+
+## Tombol / gestur Back (v1.12)
+- Geser/tekan Back selalu kembali ke **halaman sebelumnya** (mis. Bacaan → Daftar surat → Pengaturan → halaman asal).
+- Di halaman awal, Back pertama menampilkan "Tekan sekali lagi untuk keluar"; Back kedua (dalam 2 detik) baru keluar aplikasi.
+
+## Tampilan baru (v1.13)
+- Menu bawah kini 4 tab: Hari ini, Tambah, Kalender, **Al-Qur'an**.
+- Di halaman awal, kartu pilih-tanggal diganti kartu **Terakhir dibaca** (nama surat + ayat). Ketuk kartu untuk langsung ke ayat terakhir yang dibaca. Memilih tanggal lain tetap lewat tab Kalender.
+- Kalender (dan pemilih tanggal di form) menampilkan tanggal **Hijriah** kecil di bawah angka; tanggal 1 diberi singkatan bulan (mis. "1 Raj").
+- Tanggal Hijriah memakai perhitungan Umm al-Qura (cocok dengan Kemenag untuk 1 Rajab 1448 = 10 Des 2026) dan bisa berbeda 1 hari di bulan lain. Atur di Pengaturan → Waktu sholat → **Koreksi tanggal Hijriah** (mundur/maju 1 hari).
+
+## Nama file unduhan (v1.13)
+Hasil build di GitHub kini bernama **Remind-me.apk** (artefak **Remind-me**, rilis "Remind me APK <nomor>"). Ganti berkas `.github/workflows/build-apk.yml` di repo dengan yang baru.

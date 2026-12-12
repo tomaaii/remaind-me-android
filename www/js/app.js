@@ -23,9 +23,9 @@
     { n: 'Magenta', a: '#EC5AA6', b: '#FFD23F', c: '#B9A7FF' },
     { n: 'Jingga',  a: '#FB8C2E', b: '#FDE047', c: '#7DD3FC' }
   ];
-  const ORDER = ['hari', 'form', 'kal', 'set', 'quran', 'baca', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
-  const GRUP_SET = ['set', 'quran', 'baca', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
-  const POS_NAV = { hari: '16.667%', form: '50%', kal: '83.333%' };
+  const ORDER = ['hari', 'form', 'kal', 'quran', 'baca', 'set', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
+  const GRUP_SET = ['set', 'alarm', 'sholat', 'widget', 'warna', 'tema'];
+  const POS_NAV = { hari: '12.5%', form: '37.5%', kal: '62.5%', quran: '87.5%', baca: '87.5%' };
   const TITLES = { hari: 'Hari ini', kal: 'Kalender', set: 'Pengaturan', quran: 'Al-Qur\'an', baca: 'Al-Qur\'an', form: 'Pengingat baru', alarm: 'Alarm', widget: 'Widget', sholat: 'Waktu sholat', warna: 'Warna alarm', tema: 'Tampilan' };
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -476,7 +476,8 @@
   S.nadaT = load('rm_nadat', {});
 
   // ---------- waktu sholat ----------
-  S.sh = Object.assign({ on: true, suara: true, kota: 'jakarta', nada: {} }, load('rm_sholat', {}));
+  S.sh = Object.assign({ on: true, suara: true, kota: 'jakarta', nada: {}, hj: 0 }, load('rm_sholat', {}));
+  if (![-1, 0, 1].includes(S.sh.hj)) S.sh.hj = 0;
   if (!S.sh.nada || typeof S.sh.nada !== 'object') S.sh.nada = {};
   if (!Sholat.KOTA[S.sh.kota]) S.sh.kota = 'jakarta';
   const simpanSh = () => save('rm_sholat', S.sh);
@@ -504,6 +505,7 @@
     const k = $('#sh-kota'); if (!k) return;
     if (!k.options.length) k.innerHTML = Object.keys(Sholat.KOTA).map((id) => `<option value="${id}">${Sholat.KOTA[id][0]}</option>`).join('');
     k.value = S.sh.kota; $('#sh-on').checked = S.sh.on; $('#sh-suara').checked = S.sh.suara;
+    const hj = $('#sh-hj'); if (hj) hj.value = String(S.sh.hj);
     const nb = $('#shNada');
     if (nb) nb.innerHTML = Sholat.NAMA.map(([id, n]) => `<div class="sh-nrow"><b>${n}</b><select class="sh-nada" data-k="${id}" aria-label="Nada ${n}">${[['', 'Ikut pengaturan']].concat(NADA).map(([v, t]) => `<option value="${v}"${(S.sh.nada[id] || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('');
     const inf = $('#shInfo'), tt = Sholat.terakhir(S.sh.kota);
@@ -511,6 +513,7 @@
     $('#shPrev').innerHTML = (() => { const on = S.sh.on; S.sh.on = true; const h = sholatHtml(hariIni()); S.sh.on = on; return h; })();
   }
   function ubahSholat(e) {
+    if (e && e.target && e.target.id === 'sh-hj') { S.sh.hj = parseInt(e.target.value, 10) || 0; simpanSh(); if (S.screen === 'kal') renderKal(); return; }
     const sel = e && e.target && e.target.closest ? e.target.closest('.sh-nada') : null;
     if (sel) { S.sh.nada[sel.dataset.k] = sel.value; simpanSh(); if (NATIVE) Alarm.contoh({ nama: sel.value || S.nada }).catch(() => { /* abaikan */ }); refresh(); return; }
     S.sh.on = $('#sh-on').checked; S.sh.suara = $('#sh-suara').checked; S.sh.kota = $('#sh-kota').value; simpanSh();
@@ -678,8 +681,8 @@
     for (let i = 0; i < 42; i++) {
       const d = addDays(start, i), ev = acaraPada(d), has = ev.length > 0, all = has && ev.every((t) => t.doneKey === d);
       const cls = ['day', d.slice(0, 7) !== first.slice(0, 7) ? 'out' : '', d === hari ? 'today' : '', d === sel ? 'sel' : '', has ? 'has' : '', all ? 'alldone' : '', Libur.merah(d) ? 'red' : ''].filter(Boolean).join(' ');
-      const lbl = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (Libur.nama(d) ? ', libur ' + Libur.nama(d) : '') + (has ? `, ${ev.length} acara` : ', tidak ada acara');
-      cells += `<button type="button" class="${cls}" data-act="day" data-v="${d}" aria-label="${esc(lbl)}" aria-pressed="${d === sel}"><span class="n">${+d.slice(8)}</span><i class="dot"></i></button>`;
+      const lbl = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + Hijri.panjang(d, S.sh.hj) + (Libur.nama(d) ? ', libur ' + Libur.nama(d) : '') + (has ? `, ${ev.length} acara` : ', tidak ada acara');
+      cells += `<button type="button" class="${cls}" data-act="day" data-v="${d}" aria-label="${esc(lbl)}" aria-pressed="${d === sel}"><span class="n">${+d.slice(8)}<em class="hj">${Hijri.label(d, S.sh.hj)}</em></span><i class="dot"></i></button>`;
     }
     box.innerHTML = `<div class="cal-top"><h2 class="cal-month">${esc(fmt(first, { month: 'long', year: 'numeric' }))}</h2>
       <div class="cal-btns"><button type="button" class="cal-now" data-act="calNow">Hari ini</button>
@@ -707,8 +710,8 @@
     for (let i = 0; i < 42; i++) {
       const d = addDays(start, i);
       const cls = ['day', d.slice(0, 7) !== first.slice(0, 7) ? 'out' : '', d === hari ? 'today' : '', d === sel ? 'sel' : '', Libur.merah(d) ? 'red' : ''].filter(Boolean).join(' ');
-      const lbl = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (Libur.nama(d) ? ', libur ' + Libur.nama(d) : '');
-      cells += `<button type="button" class="${cls}" data-act="fday" data-v="${d}" aria-label="${esc(lbl)}" aria-pressed="${d === sel}"><span class="n">${+d.slice(8)}</span></button>`;
+      const lbl = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + Hijri.panjang(d, S.sh.hj) + (Libur.nama(d) ? ', libur ' + Libur.nama(d) : '');
+      cells += `<button type="button" class="${cls}" data-act="fday" data-v="${d}" aria-label="${esc(lbl)}" aria-pressed="${d === sel}"><span class="n">${+d.slice(8)}<em class="hj">${Hijri.label(d, S.sh.hj)}</em></span></button>`;
     }
     const n = Libur.nama(sel), c = Libur.cuti(sel);
     box.innerHTML = `<div class="cal-top"><h2 class="cal-month">${esc(fmt(first, { month: 'long', year: 'numeric' }))}</h2>
@@ -752,12 +755,25 @@
   // ============================================
   // NAVIGASI SPA (transisi halus, 0ms)
   // ============================================
-  let dariBack = false, abaikanPop = false;
-  window.addEventListener('popstate', () => {
-    if (abaikanPop) { abaikanPop = false; return; }
-    if (S.screen === 'baca') { dariBack = true; try { go('quran'); } finally { dariBack = false; } history.pushState({ rm: 1 }, ''); return; }
-    if (S.screen !== 'hari') { dariBack = true; try { go('hari'); } finally { dariBack = false; } }
-  });
+  let dariBack = false, backAkhir = 0;
+  const pilas = [];
+  /** Tombol/gestur back: kembali ke halaman sebelumnya; di beranda, dua kali tekan baru keluar. true = sudah ditangani. */
+  function kembali() {
+    if (S.screen !== 'hari' || pilas.length) {
+      let t = pilas.pop();
+      while (t === S.screen && pilas.length) t = pilas.pop();
+      if (!t || t === S.screen) t = 'hari';
+      dariBack = true; try { go(t); } finally { dariBack = false; }
+      if (t === 'hari') pilas.length = 0;
+      return true;
+    }
+    const n = Date.now();
+    if (n - backAkhir < 2000) return false;
+    backAkhir = n; toast('Tekan sekali lagi untuk keluar');
+    return true;
+  }
+  window.__rmBack = kembali;
+  window.addEventListener('popstate', () => { if (S.screen !== 'hari' || pilas.length) kembali(); });
   function go(v) {
     if (v === S.screen) return;
     const old = $('#scr-' + S.screen), nu = $('#scr-' + v);
@@ -768,14 +784,17 @@
     old.classList.remove('active');
     nu.classList.remove('from-right', 'leave-left'); nu.classList.add('active');
     setTimeout(() => old.classList.remove('leave-left', 'from-right'), 320);
+    const sebelum = S.screen;
     S.screen = v;
     if (!dariBack) {
-      if (v !== 'hari') { if (!(history.state && history.state.rm)) history.pushState({ rm: 1 }, ''); }
-      else if (history.state && history.state.rm) { abaikanPop = true; history.back(); }
+      const tab = (x) => x === 'hari' || x === 'kal' || x === 'quran';
+      if (v === 'hari') pilas.length = 0;
+      else if (!(tab(sebelum) && tab(v))) { pilas.push(sebelum); if (pilas.length > 20) pilas.shift(); }
+      try { history.pushState({ rm: 1 }, ''); } catch (e) { /* abaikan */ }
     }
     const mb = $('#btnMenu'); if (mb) mb.setAttribute('aria-expanded', String(GRUP_SET.includes(v)));
     if (!GRUP_SET.includes(v)) S.balik = v;
-    $$('.nav button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $$('.nav button').forEach((b) => { if (b.dataset.v === (v === 'baca' ? 'quran' : v)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     const nav = $('.nav'); nav.dataset.v = v; if (POS_NAV[v]) nav.style.setProperty('--p', POS_NAV[v]);
     judulHeader();
     if (v === 'kal') renderKal();
@@ -783,6 +802,7 @@
     if (v === 'widget') renderWidgetStatus();
     if (v === 'sholat') renderSholatSet();
     if (v === 'quran' && window.Quran) Quran.tampilDaftar();
+    if (v === 'hari' && window.Quran) Quran.kartu();
     if (v === 'warna') renderWarna();
     if (v === 'tema') { renderTema(); renderInstall(); }
   }
@@ -907,7 +927,7 @@
     window.__rmBoot = true;
   }
   init();
-  window.RM = { go, toast, bukaForm };
+  window.RM = { go, toast, bukaForm, pilihTgl: (d) => { S.sd = d; renderList(); } };
   sinkronSholat();
   window.addEventListener('online', () => sinkronSholat());
 })();
