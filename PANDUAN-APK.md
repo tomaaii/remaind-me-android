@@ -136,7 +136,7 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 - Tombol **Buat pengingat baca Al-Qur'an** membuka form pengingat dengan judul terisi.
 - Tombol Back: dari bacaan kembali ke daftar surat, lalu ke halaman awal.
 - **Warna tajwid** (default aktif): mad 2 / 4–5 / 6 harakat, ghunnah, ikhfa, idgham, iqlab, qalqalah. Tombol **Tajwid** untuk menyalakan/mematikan, tombol **?** untuk keterangan warna. Izhar dan tafkhim/tarqiq tidak diwarnai. Penandaan otomatis, tetap belajar bersama guru.
-- Sumber: terjemahan quran-json (CC BY-SA 4.0), teks Arab @quran.ws/text (CC BY 4.0), tajwid Quranpedia (CC BY 4.0), font Scheherazade New (SIL OFL).
+- Sumber: terjemahan quran-json (CC BY-SA 4.0), teks Arab @quran.ws/text (CC BY 4.0), tajwid Quranpedia (CC BY 4.0), font Amiri Quran (SIL OFL).
 
 ## Tombol / gestur Back (v1.12)
 - Geser/tekan Back selalu kembali ke **halaman sebelumnya** (mis. Bacaan → Daftar surat → Pengaturan → halaman asal).
@@ -150,3 +150,6 @@ Ekstrak ZIP pembaruan, salin seluruh isinya ke folder proyek Anda dan pilih **Re
 
 ## Nama file unduhan (v1.13)
 Hasil build di GitHub kini bernama **Remind-me.apk** (artefak **Remind-me**, rilis "Remind me APK <nomor>"). Ganti berkas `.github/workflows/build-apk.yml` di repo dengan yang baru.
+
+## Perbaikan font Al-Qur'an (v1.14)
+Font bacaan diganti ke Amiri Quran supaya harakat kasrah bertasydid (mis. ٱلذِّكْر) tampil di bawah huruf seperti mushaf, bukan di atas.

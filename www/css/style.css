@@ -320,8 +320,8 @@ select{width:100%;min-height:48px;border:3px solid var(--bd);border-radius:14px;
 .sh-nrow select{flex:0 0 55%;min-height:44px}
 
 /* ===== Al-Qur'an ===== */
-@font-face{font-family:'Scheherazade New';src:url(../fonts/scheherazade-new.woff2) format('woff2');font-display:swap}
-.q-ar,.ay-ar{font-family:'Scheherazade New','Noto Naskh Arabic',serif}
+@font-face{font-family:'Amiri Quran';src:url(../fonts/amiri-quran.woff2) format('woff2');font-display:swap}
+.q-ar,.ay-ar{font-family:'Amiri Quran','Noto Naskh Arabic',serif}
 .q-list{display:flex;flex-direction:column;gap:10px}
 .q-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--bd);border-radius:16px;padding:10px 12px;box-shadow:3px 3px 0 var(--sh);min-height:60px}
 .q-row:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
@@ -370,4 +370,4 @@ select{width:100%;min-height:48px;border:3px solid var(--bd);border-radius:14px;
 .q-home .qh-ic{flex:none;width:44px;height:44px;border-radius:14px;border:3px solid #111;background:#fff;display:flex;align-items:center;justify-content:center}
 .q-home .qh-ic svg{width:24px;height:24px;fill:none;stroke:#111;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .q-home .qh-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.q-home small{font-size:12px;font-weight:600}.q-home b{font-size:16px}
-.q-home .qh-ar{flex:none;font-family:'Scheherazade New','Noto Naskh Arabic',serif;font-size:24px;direction:rtl}
+.q-home .qh-ar{flex:none;font-family:'Amiri Quran','Noto Naskh Arabic',serif;font-size:24px;direction:rtl}

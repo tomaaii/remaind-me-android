@@ -5,5 +5,5 @@ Aplikasi ini dibuat hanya oleh Tomaaii. Dilarang menyalin, menjual, atau
 menyebarkan ulang aplikasi ini (seluruh maupun sebagian) tanpa izin tertulis dari Tomaaii.
 
 Al-Qur'an: terjemahan Kemenag RI dari proyek quran-json (CC BY-SA 4.0, Risan Bagja Pradana; sumber teks The Noble Qur'an Encyclopedia / quranenc.com).
-Font Scheherazade New (c) SIL International, SIL Open Font License 1.1 (fonts/LICENSE-ScheherazadeNew.txt).
+Font Amiri Quran (c) Khaled Hosny, SIL Open Font License 1.1 (fonts/LICENSE-AmiriQuran.txt).
 Teks Arab Utsmani Hafs: paket @quran.ws/text (CC BY 4.0). Anotasi tajwid: @quran.ws/tajwid-annotations, (c) Quranpedia, CC BY 4.0.
