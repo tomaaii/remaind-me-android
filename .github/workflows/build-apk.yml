@@ -12,16 +12,17 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Terima lisensi Android SDK (SDK sudah terpasang di runner)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -36,13 +37,18 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Ulangi sampai 4x: unduhan dependensi kadang ditolak server (HTTP 429 / jaringan)
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon --console=plain && exit 0
+            echo "Percobaan $i gagal, tunggu lalu coba lagi..."; sleep $((i*20))
+          done
+          exit 1
 
       - name: Ganti nama APK menjadi Remind-me.apk
         run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Remind-me.apk
 
       - name: Simpan APK sebagai artefak
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Remind-me
           path: android/app/build/outputs/apk/debug/Remind-me.apk

@@ -117,11 +117,13 @@ public class AlarmService extends Service {
             selesaiSuara();
             AlarmNada.hentikanContoh();
             String khusus = AlarmStore.nadaUntuk(this, idAktif);
-            Uri uri = AlarmNada.uri(this, khusus.isEmpty() ? AlarmNada.dapatkan(this) : khusus);
+            String pilih = khusus.isEmpty() ? AlarmNada.dapatkan(this) : khusus;
+            if (AlarmNada.hanyaGetar(pilih)) return; // hanya getar, tanpa suara
+            Uri uri = AlarmNada.uri(this, pilih);
             pemutar = new MediaPlayer();
             pemutar.setAudioAttributes(AlarmNada.atributAlarm());
             pemutar.setDataSource(this, uri);
-            pemutar.setLooping(true);
+            pemutar.setLooping(!AlarmNada.sekali(pilih));
             pemutar.prepare();
             pemutar.start();
         } catch (Exception e) {

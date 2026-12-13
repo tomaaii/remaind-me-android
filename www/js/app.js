@@ -277,7 +277,7 @@
   // FORM TAMBAH / UBAH
   // ============================================
   // ---------- nada per pengingat + roda jam ----------
-  const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital']];
+  const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital'], ['adzan', 'Adzan'], ['getar', 'Hanya getar']];
   const namaNada = (id) => (NADA.find((n) => n[0] === id) || [0, id])[1];
   function renderNadaForm() {
     const el = $('#f-nada'); if (!el) return;

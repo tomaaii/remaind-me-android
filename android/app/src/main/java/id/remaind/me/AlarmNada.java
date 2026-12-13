@@ -10,6 +10,8 @@ import android.net.Uri;
 /** Pilihan nada alarm: nada bawaan HP atau nada yang disertakan di aplikasi (res/raw). */
 public class AlarmNada {
     public static final String BAWAAN = "bawaan";
+    public static final String GETAR = "getar";
+    public static final String ADZAN = "adzan";
     private static final String PREF = "remaind_alarm";
     private static final String KEY = "nada";
     private static MediaPlayer contoh;
@@ -35,6 +37,16 @@ public class AlarmNada {
         return u;
     }
 
+    /** Nada "hanya getar": tanpa suara sama sekali. */
+    public static boolean hanyaGetar(String nama) {
+        return GETAR.equals(nama);
+    }
+
+    /** Adzan diputar sekali sampai selesai, tidak diulang. */
+    public static boolean sekali(String nama) {
+        return ADZAN.equals(nama);
+    }
+
     public static AudioAttributes atributAlarm() {
         return new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
@@ -45,6 +57,10 @@ public class AlarmNada {
     /** Putar contoh sebentar (di volume alarm) agar pengguna bisa memilih. */
     public static synchronized void putarContoh(Context c, String nama) {
         hentikanContoh();
+        if (hanyaGetar(nama)) {
+            getarContoh(c);
+            return;
+        }
         try {
             MediaPlayer p = new MediaPlayer();
             p.setAudioAttributes(atributAlarm());
@@ -56,6 +72,21 @@ public class AlarmNada {
             contoh = p;
         } catch (Exception e) {
             hentikanContoh();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void getarContoh(Context c) {
+        try {
+            android.os.Vibrator v = (android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    v.vibrate(android.os.VibrationEffect.createWaveform(new long[]{0, 500, 250, 500}, -1));
+                } else {
+                    v.vibrate(new long[]{0, 500, 250, 500}, -1);
+                }
+            }
+        } catch (Exception ignored) {
         }
     }
 

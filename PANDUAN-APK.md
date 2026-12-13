@@ -153,3 +153,11 @@ Hasil build di GitHub kini bernama **Remind-me.apk** (artefak **Remind-me**, ril
 
 ## Perbaikan font Al-Qur'an (v1.14)
 Font bacaan diganti ke Amiri Quran supaya harakat kasrah bertasydid (mis. ٱلذِّكْر) tampil di bawah huruf seperti mushaf, bukan di atas.
+
+## Nada Adzan & Hanya getar (v1.15)
+- Pilihan nada kini ada **Adzan** dan **Hanya getar** (tanpa suara). Berlaku untuk nada umum, per pengingat, dan per waktu sholat.
+- File adzan TIDAK disertakan (hak cipta rekaman). Letakkan file milik/berlisensi bebas Anda dengan nama `nada_adzan.mp3` di folder `android/app/src/main/res/raw/` pada repo GitHub, lalu push. Tanpa file itu, "Adzan" memakai nada bawaan HP.
+- Adzan diputar sekali sampai selesai (tidak diulang).
+
+## Perbaikan gagal build (v1.15)
+Penyebab: server Maven menolak unduhan dependensi (HTTP 429 "Too Many Requests"), bukan kesalahan kode. Perbaikan: cermin Maven Google, cache Gradle, dan build otomatis diulang hingga 4x. Bila masih gagal, klik **Re-run all jobs**.
