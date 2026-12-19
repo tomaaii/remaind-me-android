@@ -5,4 +5,6 @@
     <string name="package_name">id.remaind.me</string>
     <string name="custom_url_scheme">id.remaind.me</string>
     <string name="widget_desc">Tiga pengingat berikutnya di layar utama</string>
+    <string name="widget_quran_desc">Surat dan ayat terakhir dibaca</string>
+    <string name="widget_quran_label">Remaind ME Al-Qur'an</string>
 </resources>

@@ -133,7 +133,7 @@
       <div class="field" id="qCari"><input id="qCariIn" type="text" inputmode="search" autocomplete="off" placeholder="Cari surat, nomor, atau kata terjemahan" aria-label="Cari surat"></div>
       <div id="qIsi" class="q-list"></div>
       <button type="button" class="btn-sec" data-q="ingat">Buat pengingat baca Al-Qur'an</button>
-      <p class="muted small">Teks Arab Utsmani dan terjemahan Kemenag RI, tersimpan di HP (tanpa internet). Terjemahan: quran-json (CC BY-SA 4.0). Teks Arab: @quran.ws/text, tajwid: Quranpedia (CC BY 4.0). Font: Amiri Quran (SIL OFL).</p>
+      <p class="muted small">Teks Arab Utsmani dan terjemahan Kemenag RI, tersimpan di HP (tanpa internet). Terjemahan: quran-json (CC BY-SA 4.0). Teks Arab: @quran.ws/text, tajwid: Quranpedia (CC BY 4.0). Font mushaf: KFGQPC Uthmanic Hafs (Kompleks Percetakan Mushaf Raja Fahd, Madinah); cadangan Amiri Quran (SIL OFL).</p>
     </section>
 
     <section id="scr-baca" class="screen q-baca" aria-label="Baca Al-Qur'an">
@@ -187,7 +187,10 @@
         </div>
         <p class="muted" id="widgetStat" aria-live="polite"></p>
         <button type="button" class="btn-main" data-act="widgetPasang">Tambahkan widget ke layar utama</button>
-        <p class="muted" id="widgetCara" hidden>Cara manual: tekan lama area kosong di layar utama, pilih <b>Widget</b>, cari <b>Remaind ME</b>, lalu tarik ke layar utama. Lebar dan tinggi widget bisa diubah dengan menahan lalu menggeser pegangannya.</p>
+        <div class="wg-prev wg-q" aria-hidden="true"><div class="wg-head"><b>Terakhir dibaca</b><i>&#9783;</i></div><div class="wg-qr"><b>Yasin</b><small>Ayat 11 &middot; ketuk untuk lanjut membaca</small></div></div>
+        <p class="muted">Widget <b>Terakhir dibaca Al-Qur'an</b>: menampilkan surat dan ayat terakhir yang kamu baca. Ketuk untuk membuka aplikasi lalu lanjut membaca.</p>
+        <button type="button" class="btn-sec" data-act="widgetPasangQuran">Tambahkan widget Al-Qur'an</button>
+        <p class="muted" id="widgetCara" hidden>Cara manual: tekan lama area kosong di layar utama, pilih <b>Widget</b>, cari <b>Remaind ME</b> (jadwal) atau <b>Remaind ME Al-Qur'an</b>, lalu tarik ke layar utama. Lebar dan tinggi widget bisa diubah dengan menahan lalu menggeser pegangannya.</p>
       </div>
     </section>
 
@@ -208,6 +211,7 @@
         <p class="muted">Pop-up notifikasi memakai warna latar pertama, warna tulisan, dan warna tombol utama.</p>
         <p class="form-err" id="atWarn" role="status" hidden>Kontras tulisan dan latar terlalu rendah, tulisan sulit dibaca.</p>
         <div class="field"><span class="lbl">Tema siap pakai</span><div id="atPreset" class="chips"></div></div>
+        <div class="field"><span class="lbl">Gaya pop-up pengingat</span><div id="atTampil" class="chips"></div><p class="muted small">Waktu sholat tetap tampil layar penuh.</p></div>
         <div class="field"><span class="lbl">Gaya latar</span><div id="atGaya" class="chips"></div></div>
         <div class="card-box clr-box">
           <label class="clr"><span>Warna latar</span><input id="at-bgA" type="color" data-at="bgA"></label>

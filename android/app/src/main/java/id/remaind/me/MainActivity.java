@@ -9,6 +9,14 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && "quran".equals(intent.getStringExtra("buka")) && getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().evaluateJavascript("(function(){try{var b=document.getElementById('qCard');if(b)b.click();}catch(e){}})()", null);
+        }
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RemaindAlarmPlugin.class);
         super.onCreate(savedInstanceState);

@@ -63,6 +63,7 @@ public class RemaindAlarmPlugin extends Plugin {
     public void statusWidget(PluginCall call) {
         JSObject r = new JSObject();
         r.put("terpasang", RemaindWidget.jumlahTerpasang(getContext()));
+        r.put("terpasangQuran", RemaindWidgetQuran.jumlahTerpasang(getContext()));
         boolean dukung = false;
         try {
             dukung = android.os.Build.VERSION.SDK_INT >= 26
@@ -83,7 +84,8 @@ public class RemaindAlarmPlugin extends Plugin {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
                 android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(getContext());
                 if (m.isRequestPinAppWidgetSupported()) {
-                    diminta = m.requestPinAppWidget(new android.content.ComponentName(getContext(), RemaindWidget.class), null, null);
+                    diminta = m.requestPinAppWidget(new android.content.ComponentName(getContext(),
+                            "quran".equals(call.getString("jenis")) ? RemaindWidgetQuran.class : RemaindWidget.class), null, null);
                 }
             }
         } catch (Exception ignore) {
@@ -91,6 +93,14 @@ public class RemaindAlarmPlugin extends Plugin {
         }
         r.put("diminta", diminta);
         call.resolve(r);
+    }
+
+    /** Surat dan ayat terakhir dibaca, untuk widget Al-Qur'an. */
+    @PluginMethod
+    public void setTerakhirQuran(PluginCall call) {
+        RemaindWidgetQuran.simpan(getContext(), call.getString("nama", ""), call.getInt("ayat", 1),
+                call.getString("arab", ""), call.getInt("surat", 1));
+        call.resolve();
     }
 
     /** Alarm uji yang berbunyi 5 detik lagi. */
@@ -108,7 +118,8 @@ public class RemaindAlarmPlugin extends Plugin {
     @PluginMethod
     public void setTema(PluginCall call) {
         AlarmTema.simpan(getContext(), call.getString("bgA"), call.getString("bgB"), call.getString("teks"),
-                call.getString("tb1"), call.getString("tb2"), "gradasi".equals(call.getString("gaya")));
+                call.getString("tb1"), call.getString("tb2"), "gradasi".equals(call.getString("gaya")),
+                !"penuh".equals(call.getString("tampil")));
         call.resolve();
     }
 

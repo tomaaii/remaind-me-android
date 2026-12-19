@@ -7,3 +7,4 @@ menyebarkan ulang aplikasi ini (seluruh maupun sebagian) tanpa izin tertulis dar
 Al-Qur'an: terjemahan Kemenag RI dari proyek quran-json (CC BY-SA 4.0, Risan Bagja Pradana; sumber teks The Noble Qur'an Encyclopedia / quranenc.com).
 Font Amiri Quran (c) Khaled Hosny, SIL Open Font License 1.1 (fonts/LICENSE-AmiriQuran.txt).
 Teks Arab Utsmani Hafs: paket @quran.ws/text (CC BY 4.0). Anotasi tajwid: @quran.ws/tajwid-annotations, (c) Quranpedia, CC BY 4.0.
+Font KFGQPC Uthmanic Hafs v3.0 (King Fahd Glorious Quran Printing Complex, Madinah), dikemas bersama paket @quran.ws/text; dipakai untuk menampilkan teks Al-Qur'an.

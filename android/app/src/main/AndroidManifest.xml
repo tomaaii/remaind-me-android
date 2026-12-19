@@ -33,6 +33,15 @@
             android:turnScreenOn="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
+        <activity
+            android:name=".AlarmPulauActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/PulauTema" />
+
         <service
             android:name=".AlarmService"
             android:exported="false"
@@ -52,6 +61,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/remaind_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".RemaindWidgetQuran"
+            android:exported="true"
+            android:label="@string/widget_quran_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/remaind_widget_quran_info" />
         </receiver>
 
         <receiver

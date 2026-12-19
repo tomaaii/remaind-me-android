@@ -106,7 +106,7 @@
   async function bukaBaca(sn, a) {
     try { await muat(); } catch (e) { RM().toast && RM().toast('Data Al-Qur\'an tidak termuat.', true); return; }
     sn = klem(sn | 0, 1, 114); a = klem(a | 0 || 1, 1, surat(sn)[5].length);
-    Q.cur = sn; Q.last = { s: sn, a, n: surat(sn)[2], r: surat(sn)[1] }; save('rm_quran_last', Q.last); kartu();
+    Q.cur = sn; Q.last = { s: sn, a, n: surat(sn)[2], r: surat(sn)[1] }; save('rm_quran_last', Q.last); kartu(); RM().widgetQuran && RM().widgetQuran(Q.last);
     $('#bacaIsi').innerHTML = ayatHtml(sn);
     $('#bacaJudul').textContent = surat(sn)[2];
     terapkanUkuran();
@@ -121,7 +121,7 @@
       if (!Q.cur) return; const top = sc.scrollTop + 90; let pil = 1;
       const els = sc.querySelectorAll('.ay');
       for (let i = 0; i < els.length; i++) { if (els[i].offsetTop + els[i].offsetHeight > top) { pil = i + 1; break; } pil = i + 1; }
-      if (!Q.last || Q.last.s !== Q.cur || Q.last.a !== pil) { Q.last = { s: Q.cur, a: pil, n: surat(Q.cur)[2], r: surat(Q.cur)[1] }; save('rm_quran_last', Q.last); kartu(); }
+      if (!Q.last || Q.last.s !== Q.cur || Q.last.a !== pil) { Q.last = { s: Q.cur, a: pil, n: surat(Q.cur)[2], r: surat(Q.cur)[1] }; save('rm_quran_last', Q.last); kartu(); RM().widgetQuran && RM().widgetQuran(Q.last); }
     }, 350); };
   }
   function ubahTanda(a) {

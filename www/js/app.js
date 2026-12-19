@@ -277,7 +277,7 @@
   // FORM TAMBAH / UBAH
   // ============================================
   // ---------- nada per pengingat + roda jam ----------
-  const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital'], ['adzan', 'Adzan'], ['getar', 'Hanya getar']];
+  const NADA = [['bawaan', 'Bawaan HP'], ['marimba', 'Marimba'], ['lonceng', 'Lonceng'], ['kristal', 'Kristal'], ['sonar', 'Sonar'], ['pagi', 'Pagi'], ['digital', 'Digital'], ['adzan', 'Adzan'], ['bedug', 'Bedug'], ['getar', 'Hanya getar']];
   const namaNada = (id) => (NADA.find((n) => n[0] === id) || [0, id])[1];
   function renderNadaForm() {
     const el = $('#f-nada'); if (!el) return;
@@ -571,13 +571,13 @@
     const el = $('#widgetStat'), cara = $('#widgetCara'); if (!el) return;
     try {
       const s = await Alarm.statusWidget();
-      el.textContent = s.terpasang > 0 ? `Widget terpasang di layar utama: ${s.terpasang}.` : 'Belum ada widget di layar utama.';
-      cara.hidden = !!s.dukung && s.terpasang === 0 ? true : false;
+      el.textContent = (s.terpasang + (s.terpasangQuran || 0)) > 0 ? `Widget terpasang di layar utama: jadwal ${s.terpasang}, Al-Qur'an ${s.terpasangQuran || 0}.` : 'Belum ada widget di layar utama.';
+      cara.hidden = !!s.dukung && (s.terpasang + (s.terpasangQuran || 0)) === 0 ? true : false;
     } catch (e) { el.textContent = ''; cara.hidden = false; }
   }
-  async function pasangWidget() {
+  async function pasangWidget(jenis) {
     try {
-      const r = await Alarm.pasangWidget();
+      const r = await Alarm.pasangWidget({ jenis: jenis || 'jadwal' });
       if (r.diminta) toast('Ikuti petunjuk di layar HP untuk menaruh widget.');
       else { $('#widgetCara').hidden = false; toast('HP ini belum mendukung pemasangan otomatis. Ikuti cara manual di bawah.', true); }
     } catch (e) { $('#widgetCara').hidden = false; toast('Tidak bisa memasang widget otomatis. Ikuti cara manual.', true); }
@@ -614,7 +614,7 @@
   }
 
   // ---------- warna layar penuh & pop-up alarm ----------
-  const AT_DEF = { bgA: '#FFF6D6', bgB: '#FFD23F', teks: '#111111', tb1: '#FF7A59', tb2: '#7FD6FF', gaya: 'solid' };
+  const AT_DEF = { bgA: '#FFF6D6', bgB: '#FFD23F', teks: '#111111', tb1: '#FF7A59', tb2: '#7FD6FF', gaya: 'solid', tampil: 'pulau' };
   const AT_PRESET = [
     ['Bold Pop', AT_DEF],
     ['Aurora', { bgA: '#241A5E', bgB: '#0A6A86', teks: '#FFFFFF', tb1: '#A78BFA', tb2: '#2DD4BF', gaya: 'gradasi' }],
@@ -625,8 +625,9 @@
   ];
   const HEX = /^#[0-9a-fA-F]{6}$/;
   S.at = Object.assign({}, AT_DEF, load('rm_atema', {}));
-  Object.keys(AT_DEF).forEach((k) => { if (k !== 'gaya' && !HEX.test(S.at[k])) S.at[k] = AT_DEF[k]; });
+  Object.keys(AT_DEF).forEach((k) => { if (k !== 'gaya' && k !== 'tampil' && !HEX.test(S.at[k])) S.at[k] = AT_DEF[k]; });
   if (S.at.gaya !== 'gradasi') S.at.gaya = 'solid';
+  S.at.tampil = S.at.tampil === 'penuh' ? 'penuh' : 'pulau';
   const lum = (hex) => {
     const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -647,6 +648,7 @@
     $$('[data-at]').forEach((i) => { if (i.value !== a[i.dataset.at]) i.value = a[i.dataset.at]; });
     $('#clrB').hidden = a.gaya !== 'gradasi';
     $('#atGaya').innerHTML = [['solid', 'Satu warna'], ['gradasi', 'Gradasi']].map(([k, l]) => `<button type="button" class="chip" data-act="atGaya" data-v="${k}" aria-pressed="${a.gaya === k}">${l}</button>`).join('');
+    $('#atTampil').innerHTML = [['pulau', 'Pulau (ala Dynamic Island)'], ['penuh', 'Layar penuh']].map(([k, l]) => `<button type="button" class="chip" data-act="atTampil" data-v="${k}" aria-pressed="${a.tampil === k}">${l}</button>`).join('');
     $('#atPreset').innerHTML = AT_PRESET.map(([n, v], i) => `<button type="button" class="chip" data-act="atPreset" data-v="${i}" aria-pressed="false">${n}</button>`).join('');
     pratinjauAt();
   }
@@ -833,7 +835,7 @@
   // ============================================
   let toastT = null;
   function toast(msg, err) {
-    const t = $('#toast'); t.textContent = msg; t.classList.toggle('err', !!err); t.classList.add('show');
+    const t = $('#toast'); t.textContent = ''; const dot = document.createElement('i'); dot.className = 'dot'; const tx = document.createElement('span'); tx.textContent = msg; t.append(dot, tx); t.classList.toggle('err', !!err); t.classList.add('show');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), err ? 4200 : 2600);
   }
 
@@ -868,10 +870,12 @@
       case 'conn': simpanConn(); break;
       case 'menu': go(GRUP_SET.includes(S.screen) ? (S.balik || 'hari') : 'set'); break;
       case 'widgetPasang': pasangWidget(); break;
+      case 'widgetPasangQuran': pasangWidget('quran'); break;
       case 'alarmUji': case 'alarmUjiSenyap': case 'alarmIzin': case 'alarmPeng': aksiAlarm(a, el); break;
       case 'sd': S.sd = v; renderList(); break;
-      case 'atPreset': S.at = Object.assign({}, AT_PRESET[Number(v)][1]); renderWarna(); simpanAt(); break;
+      case 'atPreset': S.at = Object.assign({}, AT_PRESET[Number(v)][1], { tampil: S.at.tampil }); renderWarna(); simpanAt(); break;
       case 'atGaya': S.at.gaya = v; renderWarna(); simpanAt(); break;
+      case 'atTampil': S.at.tampil = v; renderWarna(); simpanAt(); break;
       case 'atReset': S.at = Object.assign({}, AT_DEF); renderWarna(); simpanAt(); toast('Dikembalikan ke Bold Pop.'); break;
       case 'nada': pilihNada(v); break;
       case 'shSync': sinkronSholat(true); break;
@@ -927,7 +931,8 @@
     window.__rmBoot = true;
   }
   init();
-  window.RM = { go, toast, bukaForm, pilihTgl: (d) => { S.sd = d; renderList(); } };
+  window.RM = { widgetQuran: (l) => { if (NATIVE && l) Alarm.setTerakhirQuran({ nama: String(l.n || ''), ayat: Number(l.a) || 1, arab: String(l.r || ''), surat: Number(l.s) || 1 }).catch(() => { /* abaikan */ }); },  go, toast, bukaForm, pilihTgl: (d) => { S.sd = d; renderList(); } };
+  try { window.RM.widgetQuran(JSON.parse(localStorage.getItem("rm_quran_last"))); } catch (e) { /* abaikan */ }
   sinkronSholat();
   window.addEventListener('online', () => sinkronSholat());
 })();

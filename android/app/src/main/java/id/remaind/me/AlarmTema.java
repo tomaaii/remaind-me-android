@@ -16,6 +16,7 @@ public class AlarmTema {
     public int tb1 = 0xFFFF7A59;
     public int tb2 = 0xFF7FD6FF;
     public boolean gradasi = false;
+    public boolean pulau = true;
 
     public static AlarmTema muat(Context c) {
         AlarmTema t = new AlarmTema();
@@ -26,10 +27,11 @@ public class AlarmTema {
         t.tb1 = sp.getInt("tb1", t.tb1);
         t.tb2 = sp.getInt("tb2", t.tb2);
         t.gradasi = sp.getBoolean("gradasi", false);
+        t.pulau = sp.getBoolean("pulau", true);
         return t;
     }
 
-    public static void simpan(Context c, String bgA, String bgB, String teks, String tb1, String tb2, boolean gradasi) {
+    public static void simpan(Context c, String bgA, String bgB, String teks, String tb1, String tb2, boolean gradasi, boolean pulau) {
         AlarmTema d = new AlarmTema();
         c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
                 .putInt("bgA", warna(bgA, d.bgA))
@@ -38,6 +40,7 @@ public class AlarmTema {
                 .putInt("tb1", warna(tb1, d.tb1))
                 .putInt("tb2", warna(tb2, d.tb2))
                 .putBoolean("gradasi", gradasi)
+                .putBoolean("pulau", pulau)
                 .apply();
     }
 

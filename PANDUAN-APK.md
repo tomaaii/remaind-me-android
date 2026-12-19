@@ -161,3 +161,9 @@ Font bacaan diganti ke Amiri Quran supaya harakat kasrah bertasydid (mis. ٱلذ
 
 ## Perbaikan gagal build (v1.15)
 Penyebab: server Maven menolak unduhan dependensi (HTTP 429 "Too Many Requests"), bukan kesalahan kode. Perbaikan: cermin Maven Google, cache Gradle, dan build otomatis diulang hingga 4x. Bila masih gagal, klik **Re-run all jobs**.
+
+## Yang baru di v1.16
+1. **Font mushaf**: teks Al-Qur'an memakai font KFGQPC Uthmanic Hafs (gaya Mushaf Madinah). Tanda baca (kasrah di bawah syaddah dst.) tampil sesuai mushaf. Font ini milik Kompleks Percetakan Mushaf Raja Fahd; dikemas bersama paket data teks yang dipakai. Amiri Quran tetap sebagai cadangan.
+2. **Nada Bedug**: pilihan nada baru "Bedug" (suara bedug buatan sintetis dari kode, bebas hak cipta). Tersedia untuk nada umum, per pengingat, dan per waktu sholat.
+3. **Pop-up gaya Dynamic Island**: Pengaturan > Warna layar alarm > "Gaya pop-up pengingat" (default: Pulau). Kapsul hitam di atas layar membesar dengan animasi memantul, ada tombol Tunda dan Matikan. Saat HP sedang dipakai, notifikasi juga berbentuk kapsul hitam. Waktu sholat tetap layar penuh. Pesan di dalam aplikasi (mis. "Pengingat tersimpan") juga tampil berupa kapsul di atas.
+4. **Widget Al-Qur'an**: widget baru "Remaind ME Al-Qur'an" menampilkan surat dan ayat terakhir dibaca. Tambahkan lewat Pengaturan > Widget Layar Utama > "Tambahkan widget Al-Qur'an". Saat aplikasi sudah berjalan, mengetuk widget langsung lanjut ke bacaan terakhir; dari kondisi tertutup, aplikasi dibuka ke beranda (kartu Terakhir dibaca ada di atas).

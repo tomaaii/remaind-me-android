@@ -283,7 +283,8 @@ public class AlarmService extends Service {
             t.teks = 0xFFFFFFFF;
             t.tb1 = 0xFFFFD23F;
         }
-        Intent layar = extras(new Intent(c, AlarmActivity.class), id, judul, isi, suara);
+        boolean pulau = !sholat && t.pulau;
+        Intent layar = extras(new Intent(c, pulau ? AlarmPulauActivity.class : AlarmActivity.class), id, judul, isi, suara);
         layar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent buka = PendingIntent.getActivity(c, 1, layar,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -295,6 +296,11 @@ public class AlarmService extends Service {
         rv.setTextColor(R.id.nt_judul, t.teks);
         rv.setTextColor(R.id.nt_isi, t.teks);
         rv.setInt(R.id.nt_root, "setBackgroundColor", t.bgA);
+        if (pulau) {
+            rv.setInt(R.id.nt_root, "setBackgroundResource", R.drawable.island_bg);
+            rv.setTextColor(R.id.nt_judul, 0xFFFFFFFF);
+            rv.setTextColor(R.id.nt_isi, 0xCCFFFFFF);
+        }
 
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, saluran)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
