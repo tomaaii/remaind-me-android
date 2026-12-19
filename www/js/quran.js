@@ -83,7 +83,7 @@
     return h + esc(cp.slice(x).join(''));
   }
   function legendaHtml() {
-    return '<p class="muted small"><b>Latin (bantu baca):</b> dibuat otomatis oleh aplikasi sebagai alat bantu pemula, bukan teks resmi Kemenag, sehingga bisa ada salah kecil. <b>ā ī ū</b> = dibaca panjang; <b>&#39;</b> = ain/hamzah; <b>-</b> = pemisah al-/ar-; <b>sy</b>=ش, <b>ts</b>=ث, <b>dz</b>=ذ, <b>kh</b>=خ, <b>gh</b>=غ. Ikuti guru untuk bacaan yang tepat.</p>'
+    return '<p class="muted small"><b>Latin (bantu baca):</b> dibuat otomatis oleh aplikasi sebagai alat bantu pemula, bukan teks resmi Kemenag, sehingga bisa ada salah kecil. <b>ā ī ū ō</b> = dibaca panjang; huruf ص ط ق ditulis <b>sho, to, qo</b> (juga ض ظ: <b>dho, zho</b>); <b>&#39;</b> = ain/hamzah; <b>-</b> = pemisah al-/ar-; <b>sy</b>=ش, <b>ts</b>=ث, <b>dz</b>=ذ, <b>kh</b>=خ, <b>gh</b>=غ. Ikuti guru untuk bacaan yang tepat.</p>'
       + TJ.slice(1).map((t, i) => `<div class="lg"><span class="lg-s t${i + 1}">&#9679;</span><span><b>${t[0]}</b> <small>${t[1]}</small></span></div>`).join('')
       + '<p class="muted small">Penandaan otomatis (data Quranpedia, CC BY 4.0). Izhar serta tafkhim/tarqiq tidak diwarnai. Belajarlah bersama guru untuk memastikan bacaan.</p>';
   }

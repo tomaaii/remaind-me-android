@@ -175,3 +175,5 @@ Gagal build disebabkan tanda petik di strings.xml (Al-Qur'an) yang belum di-esca
 - Di pembaca Al-Qur'an ada tombol **Latin** (aktif secara bawaan) yang menampilkan bacaan Latin Indonesia di bawah tiap ayat, untuk pemula.
 - Teks Latin dibuat otomatis oleh aplikasi dari teks Arab (data/latin.json). Ini alat bantu, bukan teks resmi Kemenag, jadi bisa ada salah kecil. Belajarlah bersama guru.
 - Keterangan simbol ada di tombol "?" : ā ī ū = panjang, ' = ain/hamzah, - = pemisah al-/ar-.
+- v1.17.1: huruf ص ط ق berharakat fathah kini ditulis **sho, to, qo** (bukan sha, ta, qa).
+- v1.17.2: ض ظ berfathah ditulis dho, zho.
