@@ -44,18 +44,18 @@ jobs:
           done
           exit 1
 
-      - name: Ganti nama APK menjadi Remind-me.apk
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Remind-me.apk
+      - name: Ganti nama APK menjadi INGATKAN-AKU.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/INGATKAN-AKU.apk
 
       - name: Simpan APK sebagai artefak
         uses: actions/upload-artifact@v5
         with:
-          name: Remind-me
-          path: android/app/build/outputs/apk/debug/Remind-me.apk
+          name: INGATKAN-AKU
+          path: android/app/build/outputs/apk/debug/INGATKAN-AKU.apk
 
       - name: Terbitkan APK di Releases (agar mudah diunduh dari HP)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Remind me APK ${{ github.run_number }}
-          files: android/app/build/outputs/apk/debug/Remind-me.apk
+          name: INGATKAN AKU APK ${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/INGATKAN-AKU.apk

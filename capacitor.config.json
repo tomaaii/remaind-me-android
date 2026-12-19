@@ -1,6 +1,6 @@
 {
   "appId": "id.remaind.me",
-  "appName": "Remaind ME",
+  "appName": "INGATKAN AKU",
   "webDir": "www",
   "server": { "androidScheme": "https" },
   "android": { "allowMixedContent": false }

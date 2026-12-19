@@ -16,5 +16,5 @@ const CONFIG = {
   TZ: 'Asia/Jakarta',
 
   // Nama aplikasi
-  APP_NAME: 'Remaind ME'
+  APP_NAME: 'INGATKAN AKU'
 };

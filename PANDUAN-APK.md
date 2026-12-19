@@ -177,3 +177,4 @@ Gagal build disebabkan tanda petik di strings.xml (Al-Qur'an) yang belum di-esca
 - Keterangan simbol ada di tombol "?" : ā ī ū = panjang, ' = ain/hamzah, - = pemisah al-/ar-.
 - v1.17.1: huruf ص ط ق berharakat fathah kini ditulis **sho, to, qo** (bukan sha, ta, qa).
 - v1.17.2: ض ظ berfathah ditulis dho, zho.
+- v1.17.3: nama aplikasi menjadi **INGATKAN AKU** (nama di layar HP, widget, APK: INGATKAN-AKU.apk).

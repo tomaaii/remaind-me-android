@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Remaind ME</string>
-    <string name="title_activity_main">Remaind ME</string>
+    <string name="app_name">INGATKAN AKU</string>
+    <string name="title_activity_main">INGATKAN AKU</string>
     <string name="package_name">id.remaind.me</string>
     <string name="custom_url_scheme">id.remaind.me</string>
     <string name="widget_desc">Tiga pengingat berikutnya di layar utama</string>
     <string name="widget_quran_desc">Surat dan ayat terakhir dibaca</string>
-    <string name="widget_quran_label">Remaind ME Al-Qur\'an</string>
+    <string name="widget_quran_label">INGATKAN AKU Al-Qur\'an</string>
 </resources>

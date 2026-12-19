@@ -2,7 +2,7 @@
   "name": "remaind-me-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Remaind ME - pembungkus Android dengan alarm asli",
+  "description": "INGATKAN AKU - pembungkus Android dengan alarm asli",
   "scripts": {
     "sync": "cap sync android"
   },
