@@ -9,10 +9,10 @@
   const RM = () => window.RM || {};
   const AR_MIN = 22, AR_MAX = 64, TR_MIN = 12, TR_MAX = 24;
 
-  let DATA = null, memuat = null;
+  let DATA = null, LAT = null, memuat = null;
   const Q = {
     tab: 'surat', cari: '',
-    set: Object.assign({ ar: 34, tr: 15, tampil: true, tj: true }, load('rm_quran_set', {})),
+    set: Object.assign({ ar: 34, tr: 15, tampil: true, tj: true, lt: true }, load('rm_quran_set', {})),
     last: load('rm_quran_last', null),
     tanda: load('rm_quran_tanda', []),
     cur: 0, pengamat: null
@@ -26,7 +26,7 @@
     if (DATA) return Promise.resolve(DATA);
     if (!memuat) {
       memuat = fetch('data/quran.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then((j) => { DATA = j; return j; }).catch((e) => { memuat = null; throw e; });
+        .then((j) => { DATA = j; return fetch('data/latin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((l) => { LAT = l; return j; }); }).catch((e) => { memuat = null; throw e; });
     }
     return memuat;
   }
@@ -83,7 +83,8 @@
     return h + esc(cp.slice(x).join(''));
   }
   function legendaHtml() {
-    return TJ.slice(1).map((t, i) => `<div class="lg"><span class="lg-s t${i + 1}">&#9679;</span><span><b>${t[0]}</b> <small>${t[1]}</small></span></div>`).join('')
+    return '<p class="muted small"><b>Latin (bantu baca):</b> dibuat otomatis oleh aplikasi sebagai alat bantu pemula, bukan teks resmi Kemenag, sehingga bisa ada salah kecil. <b>ā ī ū</b> = dibaca panjang; <b>&#39;</b> = ain/hamzah; <b>-</b> = pemisah al-/ar-; <b>sy</b>=ش, <b>ts</b>=ث, <b>dz</b>=ذ, <b>kh</b>=خ, <b>gh</b>=غ. Ikuti guru untuk bacaan yang tepat.</p>'
+      + TJ.slice(1).map((t, i) => `<div class="lg"><span class="lg-s t${i + 1}">&#9679;</span><span><b>${t[0]}</b> <small>${t[1]}</small></span></div>`).join('')
       + '<p class="muted small">Penandaan otomatis (data Quranpedia, CC BY 4.0). Izhar serta tafkhim/tarqiq tidak diwarnai. Belajarlah bersama guru untuk memastikan bacaan.</p>';
   }
   function ayatHtml(sn) {
@@ -91,14 +92,15 @@
     let h = `<div class="q-head"><span class="q-ar q-big" lang="ar">${esc(s[1])}</span><b>${esc(s[2])}</b><small>${esc(s[3])} · ${s[4] === 'M' ? 'Makkiyah' : 'Madaniyah'} · ${s[5].length} ayat</small></div>`;
     if (sn !== 1 && sn !== 9) h += '<p class="ay-ar q-bism" dir="rtl" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>';
     h += s[5].map((v, i) => { const a = i + 1;
-      return `<article class="ay" id="ay-${a}" data-a="${a}"><div class="ay-top"><span class="ay-no">${a}</span><button type="button" class="ay-mk" data-q="tanda" data-a="${a}" aria-pressed="${adaTanda(sn, a)}" aria-label="Penanda ayat ${a}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg></button></div><p class="ay-ar" dir="rtl" lang="ar">${arab(v)}</p><p class="ay-tr">${esc(v[1])}</p></article>`; }).join('');
+      return `<article class="ay" id="ay-${a}" data-a="${a}"><div class="ay-top"><span class="ay-no">${a}</span><button type="button" class="ay-mk" data-q="tanda" data-a="${a}" aria-pressed="${adaTanda(sn, a)}" aria-label="Penanda ayat ${a}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg></button></div><p class="ay-ar" dir="rtl" lang="ar">${arab(v)}</p>${LAT && LAT[sn - 1] && LAT[sn - 1][i] ? `<p class="ay-lt">${esc(LAT[sn - 1][i])}</p>` : ''}<p class="ay-tr">${esc(v[1])}</p></article>`; }).join('');
     const nav = (sn > 1 ? `<button type="button" class="btn-sec" data-q="buka" data-s="${sn - 1}" data-a="1">&#8249; ${esc(surat(sn - 1)[2])}</button>` : '<span></span>') + (sn < 114 ? `<button type="button" class="btn-sec" data-q="buka" data-s="${sn + 1}" data-a="1">${esc(surat(sn + 1)[2])} &#8250;</button>` : '<span></span>');
     return h + `<div class="q-nav">${nav}</div>`;
   }
   function terapkanUkuran() {
     const r = $('#scr-baca'); if (!r) return;
     r.style.setProperty('--q-ar', Q.set.ar + 'px'); r.style.setProperty('--q-tr', Q.set.tr + 'px');
-    r.classList.toggle('no-tr', !Q.set.tampil);
+    r.classList.toggle('no-tr', !Q.set.tampil); r.classList.toggle('no-lt', !Q.set.lt);
+    const lt = $('#qLt'); if (lt) lt.setAttribute('aria-pressed', String(Q.set.lt));
     const t = $('#qTr'); if (t) t.setAttribute('aria-pressed', String(Q.set.tampil));
     const tj = $('#qTj'); if (tj) tj.setAttribute('aria-pressed', String(Q.set.tj));
     const l = $('#qUkuran'); if (l) l.textContent = Q.set.ar + ' px';
@@ -168,6 +170,7 @@
     else if (q === 'kecil') ubahArab(-2);
     else if (q === 'tajwid') { Q.set.tj = !Q.set.tj; simpanSet(); const top = $('#scr-baca').scrollTop; $('#bacaIsi').innerHTML = ayatHtml(Q.cur); terapkanUkuran(); $('#scr-baca').scrollTop = top; }
     else if (q === 'legenda') { const p = $('#qLegenda'); p.hidden = !p.hidden; if (!p.hidden) p.innerHTML = legendaHtml(); }
+    else if (q === 'latin') { Q.set.lt = !Q.set.lt; simpanSet(); terapkanUkuran(); }
     else if (q === 'terjemah') { Q.set.tampil = !Q.set.tampil; simpanSet(); terapkanUkuran(); }
     else if (q === 'ingat') { RM().bukaForm && RM().bukaForm(null, null, 'Baca Al-Qur\'an'); }
   });

@@ -170,3 +170,8 @@ Penyebab: server Maven menolak unduhan dependensi (HTTP 429 "Too Many Requests")
 
 ## Perbaikan build v1.16
 Gagal build disebabkan tanda petik di strings.xml (Al-Qur'an) yang belum di-escape; sudah diperbaiki.
+
+## v1.17 — Bacaan Latin per ayat
+- Di pembaca Al-Qur'an ada tombol **Latin** (aktif secara bawaan) yang menampilkan bacaan Latin Indonesia di bawah tiap ayat, untuk pemula.
+- Teks Latin dibuat otomatis oleh aplikasi dari teks Arab (data/latin.json). Ini alat bantu, bukan teks resmi Kemenag, jadi bisa ada salah kecil. Belajarlah bersama guru.
+- Keterangan simbol ada di tombol "?" : ā ī ū = panjang, ' = ain/hamzah, - = pemisah al-/ar-.
