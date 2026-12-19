@@ -167,3 +167,6 @@ Penyebab: server Maven menolak unduhan dependensi (HTTP 429 "Too Many Requests")
 2. **Nada Bedug**: pilihan nada baru "Bedug" (suara bedug buatan sintetis dari kode, bebas hak cipta). Tersedia untuk nada umum, per pengingat, dan per waktu sholat.
 3. **Pop-up gaya Dynamic Island**: Pengaturan > Warna layar alarm > "Gaya pop-up pengingat" (default: Pulau). Kapsul hitam di atas layar membesar dengan animasi memantul, ada tombol Tunda dan Matikan. Saat HP sedang dipakai, notifikasi juga berbentuk kapsul hitam. Waktu sholat tetap layar penuh. Pesan di dalam aplikasi (mis. "Pengingat tersimpan") juga tampil berupa kapsul di atas.
 4. **Widget Al-Qur'an**: widget baru "Remaind ME Al-Qur'an" menampilkan surat dan ayat terakhir dibaca. Tambahkan lewat Pengaturan > Widget Layar Utama > "Tambahkan widget Al-Qur'an". Saat aplikasi sudah berjalan, mengetuk widget langsung lanjut ke bacaan terakhir; dari kondisi tertutup, aplikasi dibuka ke beranda (kartu Terakhir dibaca ada di atas).
+
+## Perbaikan build v1.16
+Gagal build disebabkan tanda petik di strings.xml (Al-Qur'an) yang belum di-escape; sudah diperbaiki.
